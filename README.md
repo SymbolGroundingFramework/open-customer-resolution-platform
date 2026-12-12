@@ -17,6 +17,9 @@ It is not a product catalog. Start here:
 - `docs/extension_points.md` - the seams for real-world attachment (gateway
   operations, external-system adapters, integrations, speech/LLM backends,
   outbox) and the deliberate non-features.
+- `docs/porting_guide.md` + `docs/adapting_the_gateway.md` - how to swap in
+  your own back-ends, and the deep cut on adapting the Action Gateway to your
+  own domain (decision points, invariants to preserve, what not to touch).
 - `HANDOFF.md` - current verified state, defects found, next steps.
 - `SPEC.md` + `contracts/` + `acceptance/SCENARIOS.md` - the normative v4.2
   construction package (unchanged; conflicts are resolved via ADRs in

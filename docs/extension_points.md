@@ -5,7 +5,9 @@ safety-gated customer resolution platform. It is deliberately not a product
 catalog. This document maps the seams where real-world systems can be
 attached, and records what was deliberately NOT built. Read it before
 adding features; the safety model is the product. For the how-to (swap
-points, invariants, effort tiers), see `docs/porting_guide.md`.
+points, invariants, effort tiers), see `docs/porting_guide.md`. For the
+gateway module specifically - the hardest edit - see
+`docs/adapting_the_gateway.md`.
 
 ## The seams
 

@@ -163,6 +163,25 @@ pytest tests -q`, 270 s), including the new 11 protected integration tests.
     code exits 0 and creates `data/ocrp.sqlite` (db.connect makes parent
     dirs; the `--reset` confirmation is a deliberate interactive safety gate
     with `--i-am-developer` as the script bypass).
+  - Gateway adaptation guide (same day): `docs/adapting_the_gateway.md` -
+    the seven domain decision points in `core/gateway.py` (PROPOSAL_SCHEMA,
+    _normalise, _evaluate_policy, _backend_for, the money-reserve branch,
+    _apply_business_effect, _hold_inventory) with line citations all
+    verified against source; the invariants to preserve at each; an explicit
+    "what NOT to touch" list (reconcile/_stable_absent/authoritative_absence,
+    dispatch, _guard_ambiguous, payload-hash+consent checks); and the trap
+    section: the protected suite exercises RETAIL action types only, so a
+    badly implemented new action type passes unnoticed - write the protected
+    test before the implementation. Linked from README, porting_guide and
+    extension_points. Decision recorded: NOT refactoring gateway.py into a
+    plugin registry - the domain branches are interleaved with the safety
+    protocol (payload binding, policy re-check, unknown-liability), and an
+    indirection would hurt auditability more than it helps reuse.
+  - LICENSE defect found and fixed (same day): the source LICENSE was a
+    truncated Apache 2.0 STUB (1,284 bytes, sections 1-3 only, literal "..."
+    placeholder, claiming to grant a full copy it did not contain).
+    GitHub would not have detected the license. Replaced with the complete
+    canonical Apache 2.0 text (11,357 bytes, all 9 sections) and synced.
 
 Known honesty gaps to track:
 - `WEB_VOICE_VERIFIED` NOT yet claimed (no real-browser audio run).

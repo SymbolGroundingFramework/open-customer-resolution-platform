@@ -19,7 +19,10 @@ retail-sematic branches (REFUND/STORE_CREDIT/EXCHANGE/REPLACEMENT), a
 proposal-schema registry, and backend routing (`_backend_for`). Adding your
 own operation types (WITHDRAWAL, PLAN_CHANGE, ...) means editing the gateway
 module, not registering into a plug-in point. That is the single biggest
-friction point; everything else is a contained swap.
+friction point; everything else is a contained swap. **The how-to for that
+edit - the seven decision points, the invariants to preserve, the
+"what not to touch" list, and the trap that the protected suite does not
+guard your extension - is `docs/adapting_the_gateway.md`.**
 
 ## 2. What is domain-agnostic vs domain-specific
 
