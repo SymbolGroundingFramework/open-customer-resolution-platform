@@ -223,12 +223,12 @@
     "faster_whisper": {
       "cached_models": [
         {
-          "cache_dir": "C:\\Users\\James Lee Stakelum\\.cache\\huggingface\\hub\\models--Systran--faster-whisper-small",
+          "cache_dir": "<home>\\.cache\\huggingface\\hub\\models--Systran--faster-whisper-small",
           "repo": "Systran/faster-whisper-small",
           "size_mib": 927.4
         },
         {
-          "cache_dir": "C:\\Users\\James Lee Stakelum\\.cache\\huggingface\\hub\\models--Systran--faster-whisper-base.en",
+          "cache_dir": "<home>\\.cache\\huggingface\\hub\\models--Systran--faster-whisper-base.en",
           "repo": "Systran/faster-whisper-base.en",
           "size_mib": 281.8
         }
