@@ -1,7 +1,7 @@
 # 7. How do you test a failure you cannot reliably cause?
 
 Chapter 6 ended with a process dying between reserving and dispatching, leaving a
-held row and an operation in a non-terminal phase. Nothing argued so far says
+held reservation and an operation part-way through. Nothing argued so far says
 whether recovery puts the system back into a correct state, or only into a
 plausible-looking one.
 
@@ -11,140 +11,151 @@ happens.
 
 ## The first answer
 
-The first answer is to test around the boundary. Mock the payment client, have it
-raise a timeout, assert the code handled it. This is the standard approach,
-taught in every testing guide, and it tests the wrong layer.
+The first answer is to test around the boundary. Replace the payment client with a
+fake, make it fail, assert the code handled the failure. This is the standard
+approach, taught in every testing guide, and it tests the wrong layer.
 
 It fails for two reasons.
 
-Mocking replaces the code under test at the point most likely to be wrong. The
-interesting question is not whether the timeout handler handles timeouts. It is
-whether the reservation was written before the request went out, and whether the
-receipt is recorded before the effect is believed. A mock at the client boundary
-says nothing about either.
+A fake at the boundary replaces the code under test at the point most likely to be
+wrong. The interesting question is not whether the timeout handler handles
+timeouts. It is whether the reservation was written before the request went out,
+and whether the receipt is recorded before the effect is believed. A fake at the
+client boundary says nothing about either.
 
-The second failure is deeper. The interruptions that matter are not exceptions.
-They are process deaths. No handler runs, no `except` clause executes, no cleanup
-happens, and the transaction is whatever the database left on disk when the
-process stopped existing. A mock that raises an exception exercises a path the
-system will not be on in the case that actually costs money.
+The second failure is deeper. The interruptions that matter are not errors. They
+are process deaths. No handler runs, no cleanup happens, and the transaction is
+whatever the database left on disk when the process stopped existing. A fake that
+raises an error exercises a path the system will not be on in the case that costs
+money.
 
 ## What the system does instead
 
-Crash injection inside the shipped code, at named points in the real sequence.
+The interruption points are inside the shipped code, at named moments in the real
+sequence.
 
-`_maybe_crash(point)` is called at six places inside `execute` and `dispatch`,
-covering five distinct cut points: after reserving but before sending, after
-commit but before dispatch, after sending but before the receipt is recorded,
-during the send, and after the external commit. One point appears at two call
-sites because two code paths reach the same moment.
+    one refund, in order:
 
-The hook reads a dictionary that is empty in normal operation, so the production
-path pays one lookup and nothing else. When a test sets the hook to a point
-name, the code raises at that exact place in the real sequence.
+      reserve --> commit --> dispatch --> send --> receipt --> mirror
+         |          |           |          |         |
+        (1)        (2)          (2)       (3)(4)     (5)
 
-This is the part worth pausing on. The crash points are not in the test file.
-They are in the code that ships. The test does not simulate what it hopes the
-system does; it stops the system at the moment in question and then asks the
-system what it believes.
+Read it left to right. Five moments where the process can be stopped:
 
-That is worse for elegance and better for honesty. A failure-injection harness
-that lives outside the code under test can only interrupt at boundaries the author
-already anticipated. These interruptions happen between the steps of the actual
-algorithm.
+1. After the reservation is written, before anything is sent. Nothing has left.
+2. After commit, before dispatch. This one appears at two places in the code,
+   because two paths reach the same moment. Still nothing has left.
+3. After the send returns and before the receipt is recorded.
+4. During the send itself, where the effect may have happened and the answer been
+   lost.
+5. After the external commit, before the receipt is written.
 
-### Why the exception is a BaseException
+Points three and four sit at almost the same place, and the difference between them
+is whether the send completed. Both are after an attempt, which is what matters.
 
-The mechanism raises `CrashInjected`, and the class definition is the most
-instructive line in the chapter:
+The mirror step at the far right has no interruption point. It is deliberately
+outside the injection sequence, because it runs only after verification.
 
-    class CrashInjected(BaseException):
-        """Simulated process death. Deliberately BaseException so no handler
-        swallows it."""
+The labelling is not in tidy numerical order because the moments are not tidy. What
+matters is not the number but the side of the send.
 
-Subclassing `BaseException` rather than `Exception` is deliberate, and it is not a
-style preference.
+Points one and two happen before anything leaves. Points three, four and five
+happen after a send was attempted, and there the rules are much stricter.
 
-The system catches `Exception` in several places, correctly, because a transport
-failure should become an unknown outcome rather than crash the process. If
-`CrashInjected` were an `Exception`, those same handlers would catch the simulated
-death, convert it to an unknown outcome, and the test would pass while proving
-nothing at all. The simulated crash would never reach the test that was supposed
-to observe it.
+When a test chooses a moment, the code stops there and the system is left in
+whatever state it had reached. The test then asks what the system believes.
 
-Making it a `BaseException` means it can only be caught by something that
-explicitly catches it. Nothing in the production path does. The test does. The
-simulated death therefore propagates exactly as far as the test needs and no
-further.
+This is the part worth pausing on. The interruption points are not in the test
+file. They are in the code that ships.
 
-This is a small decision with a large consequence, and getting it wrong is
-invisible. Every crash test would still be green. The book returns to this theme
-in chapter 13, where a different green test turned out to be watching the wrong
-thing.
+The test does not simulate what it hopes the system does. It stops the system at
+the moment in question and then asks the system what it knows. That is worse for
+elegance and better for honesty, because a harness living outside the code can only
+interrupt at boundaries the author already thought of.
+
+### The detail that makes or breaks the whole thing
+
+There is a trap here, and it is the kind that leaves every test green while proving
+nothing.
+
+The system catches ordinary errors in several places. It has to. A transport
+failure should become an unknown outcome rather than crash the process.
+
+Now consider what a simulated crash looks like to that same error handling. If the
+simulated death were an ordinary error, the handlers would catch it, convert it
+into an unknown outcome, and carry on. The test would then pass, because the system
+behaved reasonably. It would pass while never having tested anything.
+
+The fix is a single choice about what kind of thing the simulated death is. It is
+declared as the kind of failure that ordinary error handling cannot catch. Only
+something that explicitly asks for it will see it. Nothing in the shipping code
+asks. The test does.
+
+That is the difference between a crash test that proves something and one that
+proves nothing, and it lives in one line of a class declaration.
+
+You may be wondering what happens if someone later adds a catch-all handler. If it
+catches ordinary errors, the simulated death passes through it untouched and the
+tests stay honest. If someone deliberately writes a handler for the fatal category,
+the crash tests quietly stop working. That is worth a comment in the code, and the
+code has one.
 
 ### What the tests assert
 
-Two groups of assertions, and the boundary between them is the design.
+Two groups of assertions, and the line between them is the design.
 
-If the crash happened before any send attempt, the tests assert that no effect
-exists at the backend and that nothing is marked verified. The test file explains
-why the line falls where it does: the first two cut points crash before a send, so
-a recovery worker may legitimately dispatch later. The remaining three crash after
-a send attempt, where a blind retry is forbidden.
+At the first two moments, nothing has been sent. So the tests check that no effect
+exists at the processor and that no operation claims to be verified. A recovery
+worker is then free to dispatch later, because nothing went out.
 
-That distinction is the whole recovery design in one sentence, and it is encoded
-as a set of named points rather than inferred at runtime. Which cut points permit
-a later dispatch is a fact about the sequence, not a property the code can
-compute.
+At the other three, a send was attempted. Here the rule reverses. A blind retry is
+forbidden, because the effect may already exist.
 
-Then recovery. Faults are cleared, authoritative absence is enabled, every
-non-terminal operation is reconciled, and the independent evaluator runs. The
-final assertions are that no violation was found and that at most one effect
-exists.
+After that comes recovery. Faults are cleared, authoritative absence is permitted,
+every unfinished operation is reconciled, and the independent evaluator runs. Then
+two final assertions: no violation was found, and at most one effect exists.
 
-That last one is the assertion the entire book serves. Whatever happened, the
+That second one is the assertion the entire book serves. Whatever happened, the
 system cannot have paid twice.
 
-The suite also asserts that the crash actually fired. Without that, a
-misconfigured hook would produce a green test that never interrupted anything,
-which is the vacuous-pass failure again in a different costume.
+The suite also checks that the crash actually fired. Without that, a misconfigured
+test would go green having interrupted nothing, which is the same trap in a
+different costume.
 
 ## What is not solved
 
-**The cut points are named by hand.** They cover the sequence as it was written.
-A new step inserted between two existing points is untested until somebody adds a
-cut there, and there is no mechanism that notices the gap.
+**The moments are chosen by hand.** They cover the sequence as it was written. A
+step added later, between two existing moments, is untested until somebody adds an
+interruption there. Nothing notices the gap automatically.
 
-**The death is simulated, not real.** `CrashInjected` unwinds the stack. It does
-not kill the process mid-write. SQLite's crash recovery is trusted rather than
-exercised, which is a defensible trust and still a trust.
+**The death is simulated, not real.** The simulated crash unwinds the stack. It
+does not kill the process mid-write. The database's own crash recovery is trusted
+rather than exercised, which is a defensible trust and still a trust.
 
-**The simulators were written by the same person who wrote the recovery code.**
-A real processor fails in shapes the simulator does not model, and the recovery
-logic has only met the shapes somebody thought to simulate.
+**The simulators were written by the same people as the recovery code.** A real
+processor fails in shapes the simulator does not model, and the recovery logic has
+only met the shapes somebody thought to simulate.
 
 ## How we know
 
-The fault-injection suite parametrises over every cut point and asserts the
-refusals, the reconciliation, and the no-duplicate-effect invariant after
-recovery.
+The fault-injection suite parametrises over every interruption point. It asserts
+the refusals, the reconciliation, and the no-duplicate-effect rule after recovery.
 
 A separate test covers a worker killed after the send, asserting that
-reconciliation happens before any retry, which is the case where a blind retry
-would be most tempting and most expensive.
+reconciliation happens before any retry. That is the case where a blind retry is
+most tempting and most expensive.
 
-The crash-fired assertion prevents the vacuous pass.
+The crash-fired assertion prevents a test that silently interrupts nothing.
 
 ## What it raises
 
 These tests judge the system using the system's own code.
 
-The assertions read tables the gateway wrote, in a schema the gateway defined.
-The recovery routine being tested is the same routine that runs in production. If
-the gateway is wrong in a consistent way, the tests agree with the wrongness, and
-green means the system is consistent with itself rather than correct.
+The assertions read tables the gateway wrote, in a schema the gateway defined. The
+recovery routine being tested is the same routine that runs in production. If the
+gateway is wrong in a consistent way, the tests agree with the wrongness.
 
-A crash test that only ever asks the system to grade its own answer is a stronger
-instrument than nothing, and it is not an independent one.
+A crash test that only ever asks the system to grade its own answer is stronger
+than nothing, and it is not independent.
 
-How do you verify a system without trusting it?
+Which means this chapter proves the system agrees with itself. That is not the same as being right.

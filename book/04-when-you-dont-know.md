@@ -54,26 +54,33 @@ Three things distinguish this from the naive version.
 
 ### Unknown is a peer of every other state
 
-The operations table constrains the phase column to a fixed list: PROPOSED,
-PRECHECKED, AWAITING_CONSENT, AUTHORIZED, RESERVED, DISPATCHING, CONFIRMED,
-REJECTED, OUTCOME_UNKNOWN, VERIFIED, FAILED_VERIFICATION, RECONCILING,
-SUPERSEDED, CANCELLED, PARTIAL, EXPIRED.
+The operation record has a status column, and the database refuses any value
+outside a fixed list of sixteen. The list covers the ordinary life of a request:
+proposed, checked, waiting for consent, authorised, reserved, dispatched,
+confirmed, rejected, verified, failed, reconciled, superseded, cancelled,
+partially done, expired, and unknown.
 
-The relevant fact is not that there are sixteen. It is that unknown is stored in
-the same column, queried by the same code, and treated as a legitimate resting
-place rather than an error to be cleared. Chapter 6 depends on this directly: an
-operation in that state keeps consuming the customer's refundable capacity.
+You do not need the whole list. What matters is one thing about it: unknown sits
+in the same column as every other status. It is queried by the same code and
+treated as a legitimate place for an operation to rest, not an error to be cleared.
+
+That is what makes the third state real rather than decorative. An operation can be
+unknown, and the rest of the system has to cope with it being there. Chapter 6 shows
+the sharpest consequence: while an operation is unknown, it keeps consuming the
+customer's refundable capacity.
 
 ### Absence requires authority
 
 Reconciliation will not release liability merely because the effect is missing.
 Two independent gates must both pass, and they check different things.
 
-The first is an explicit authoritative-absence confirmation from the backend.
-Without it, the code records that dispatch was attempted and the backend's
-absence is not authoritative, and the operation stays OUTCOME_UNKNOWN. The
-distinction being drawn is between "I looked and did not see it" and "I confirm
-nothing was produced."
+The first is an explicit confirmation from the back end that the absence is
+authoritative. Without it, the system records that a send was attempted and the
+back end's silence is not proof, and the operation stays unknown.
+
+The distinction being drawn is between "I looked and did not see it" and "I
+confirm nothing was produced." Most payment systems can do the first. Far fewer
+can do the second.
 
 The second gate is stability. A single not-found can be replication lag or a
 partially applied write, so the reconciler requires a number of consecutive
@@ -83,10 +90,22 @@ visible sequence rather than a single answer someone has to trust. Each pass
 queries all three simulator backends, and one positive result anywhere aborts the
 whole release.
 
-Neither gate substitutes for the other. A confirmed absence that was observed
-once is still one observation. Two consecutive observations without the backend's
-confirmation are still not authoritative. Only both together justify releasing
-the liability.
+Neither gate substitutes for the other. The four combinations make that visible:
+
+    confirmed      observed       release?
+    by backend     twice?         liability
+    -------------------------------------------
+    no             once           no    - one look proves nothing
+    no             twice          no    - two looks, still not authoritative
+    yes            once           no    - confirmed, but only observed once
+    yes            twice          yes
+
+Three of the four combinations still hold the money.
+
+You may be wondering whether the middle two rows are being overly cautious. They
+are, and that is the point. The cost of holding a refund a little longer is a
+customer waiting. The cost of releasing it wrongly is paying twice, and then
+finding out weeks later.
 
 ### The hold survives the unknown
 
@@ -95,14 +114,19 @@ unknown. This is what makes the third state useful rather than merely honest. A
 system that records unknown and then releases the hold has documented its
 uncertainty and acted as though it had none.
 
+If you are implementing this, the order of work matters more than the code. Build
+the third state before you build any retry. A retry added to a two-state system
+produces exactly the double refund this chapter is about, and it produces it
+silently, because the retry path looks reasonable on its own.
+
 ## What is not solved
 
-**The authoritative confirmation is modelled by a flag the tests control.** In
-the reference implementation the simulator can assert authoritative absence
-because the test harness says it can. A real processor has to offer an
-equivalent, and many do not. Querying transactions by an idempotency key and
-finding none is not the same as a positive statement that the key produced no
-effect, and the gap between those two is exactly where double refunds live.
+**The authoritative confirmation is modelled by a flag the tests control.** In the
+reference implementation the simulator can confirm absence because the test
+harness tells it to. A real processor has to offer an equivalent, and many do not.
+Querying transactions by a key and finding none is not the same as a positive
+statement that the key produced no effect. The gap between those two is exactly
+where double refunds live.
 
 **Unknown can persist indefinitely.** If the backend never settles, the operation
 stays unknown and the hold stays in place. There is an operator path for
@@ -144,4 +168,4 @@ That implies the system must keep a record that is not derived from its own code
 If the only account of what happened is the one written by the code that might be
 wrong, no amount of care makes the account checkable.
 
-So: why keep two records of the same money?
+So the system must keep a record that does not come from its own code. Without one, an unknown can only ever be resolved by the same code that created it.

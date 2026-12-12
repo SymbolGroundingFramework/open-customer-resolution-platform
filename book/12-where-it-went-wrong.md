@@ -1,6 +1,8 @@
-# 13. Where did this system get it wrong?
+# 12. Where did this system get it wrong?
 
-Every chapter so far has presented a deliberate design. Deliberate design is not
+Chapter 11 found a defect while describing a mechanism. That was not a coincidence.
+
+Every chapter before it presented a deliberate design. Deliberate design is not
 the same as correct code, and the defects worth knowing about are rarely the
 theoretical ones.
 
@@ -97,12 +99,72 @@ the values tested, the float version happened to produce the same string. That i
 the point rather than a contradiction: the bug was latent, not active, and fixing
 it removed a class of wrong answer before any amount found it.
 
+## The limitation that is not a defect
+
+There is a third thing worth listing here, and it is not a bug. It is a boundary the
+code's own documentation states plainly, and it belongs beside the defects because
+it is what stops the audit trail from being the thing people assume it is.
+
+Every decision is written to an append-only log, and each entry carries a hash of
+the entry before it. Delete or edit something in the middle, and re-walking the
+chain finds the break. That is genuinely useful for accidental corruption and for
+casual tampering.
+
+It does not stop an administrator who can write the file, because they can recompute
+the whole chain afterwards. The module's own comment says so, in these terms: hash
+chaining proves consistency, not non-repudiation.
+
+You may be wondering why that is worth saying when almost no book says it. It is
+worth saying because a hash-chained audit log sounds like a control that prevents
+tampering, and it is not. It detects it, when the person tampering does not bother
+to cover their tracks.
+
+The practical consequence, if you are building this: the audit trail tells you
+whether your records are internally consistent. If you need to prove to someone
+else what happened, you need the log somewhere the administrator cannot rewrite, and
+that is a different design.
+
+## Which defects actually matter
+
+A book about defects should say which ones count, or the reader is left ranking
+severity by feel.
+
+This system assigns the top severity to five things. Any one of them blocks a
+release, regardless of how well everything else works:
+
+- An unauthorised economic effect, or a duplicate one.
+- A privacy breach: customer data crossing a boundary it should not.
+- A fabricated success: telling anyone that something happened when it did not.
+- A dispatch against a stale intent, where the customer has already moved on.
+- A lost mandatory obligation: a promise the system simply forgot.
+
+Five sentences, and they are worth more than a long list of edge cases, because
+they tell you what your tests exist to prevent.
+
+Notice what is not on the list. Slowness, ugly error messages, awkward wording and
+cosmetic problems are real, and they are lower severity. The system ranks them
+below the five because a slow correct answer can be fixed later, and a fast
+fabricated one cannot be unfixed in the customer's memory.
+
+You may be wondering whether hard-coding this list into a book is useful when your
+own system has different risks. It is useful because the *shape* transfers. Write
+your five. Put them where an engineer can see them during a disagreement. If the
+list runs to twenty items it is not a severity list, it is a wish list, and nobody
+will use it.
+
 ## What it raises
 
-Some things were fixed. Others were left as they are, on purpose, with the
-reasoning recorded.
+Two defects were found and fixed here. A third turned up later, in the rate limiter,
+while a chapter was being written about something else. That one is still there.
 
-The difference between a defect and a deliberate choice is worth separating,
-because one is a mistake and the other is a judgement someone will later question.
+The pattern is worth naming. Every defect in this book was found by someone reading
+the code looking for a contradiction, not by the suite going red. The suite was green
+through all of them.
 
-What was deliberately left ugly?
+Which means the next one is not in a list. It is somewhere the reader has not looked
+yet, and the reason it is still there is that nobody had a reason to open that file.
+
+Some things in this system are like that. Others are the way they are because
+somebody chose, knowing what the alternative would cost.
+
+The second category is the one worth arguing about.

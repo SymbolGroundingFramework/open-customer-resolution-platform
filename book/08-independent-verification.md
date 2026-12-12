@@ -11,79 +11,83 @@ So how do you verify a system without trusting it?
 The first answer is a better test suite. More assertions, more scenarios, more
 coverage, written carefully and reviewed honestly.
 
-It fails for a structural reason rather than a disciplinary one. The person
-writing a test reads the implementation to decide what to assert, so the test
-encodes the implementation's model of the problem. If that model is wrong, the
-test confirms the wrong model. Effort does not help; attention does not help. The
-test and the code share a mind.
+It fails for a structural reason rather than a disciplinary one. Whoever writes a
+test reads the implementation to decide what to assert. The test therefore encodes
+the implementation's model of the problem. If that model is wrong, the test confirms
+the wrong model.
 
-This is why "we have a hundred tests" is not evidence of correctness. It is
-evidence of a hundred agreements between the code and the person who wrote the
-code.
+Effort does not help. Attention does not help. The test and the code share a mind.
+
+This is why "we have a hundred tests" is not evidence of correctness. It is evidence
+of a hundred agreements between the code and the person who wrote the code.
 
 ## What the system does instead
 
 Four decisions, each small, each load-bearing.
 
-### A separate package
+### The verifier is a separate program
 
-The evaluator lives in `evaluator/ocrp_evaluator/`, outside `src/ocrp/`. It has
-its own reader, its own oracle, and its own policy constants. It imports
-`sqlite3`, `json`, `decimal`, `pathlib` and `dataclasses`, and nothing else.
+The evaluator is its own package, outside the application's source tree, with its
+own reader, its own checking logic, and its own copy of the policy numbers. It
+depends on nothing from the application.
 
-That is a directory layout, and by itself a directory layout enforces nothing. It
-matters because of the second decision.
+A directory layout by itself enforces nothing. It matters because of the next
+decision.
 
-### A guard that parses the source
+### A guard that reads the code rather than the intention
 
-A protected test walks every evaluator file with Python's `ast` module and fails
-on any import of `ocrp` or anything under it. It checks imports at module level
-and imports inside function bodies, which is the case that matters: a lazy import
-inside a rarely-called function would never appear at the top of a file.
+A protected test parses every file in the evaluator and fails if any of them
+imports the application.
 
-The test also asserts that the evaluator produces a verdict with the application
-absent from `sys.path`. That catches the sneakier version of the same failure, an
-import that would resolve at runtime only because the application happened to be
-installed.
+Two details make this an enforcement rather than a convention. The check walks
+imports inside function bodies, not only at the top of a file, because a lazily
+imported helper in a rarely-called function is exactly the shape a violation takes.
+And it asserts that the evaluator still produces a verdict when the application is
+not installed at all.
 
-The difference between a convention and an enforcement is a test like this. "The
-evaluator must not import application code" is a sentence people agree with and
+That second assertion catches the sneakier version of the same failure: an import
+that would resolve at runtime only because the application happened to be present.
+
+"The evaluator must not import application code" is a sentence people agree with and
 then violate under deadline. A test that parses the syntax tree is a sentence the
 build will not let you violate.
 
-### A transcribed policy, not an imported one
+### The policy numbers are copied, not shared
 
-`policy_oracle.py` restates the policy constants from the contract documents: a
-policy version, a ninety-day return window, and the anchor entitlement, unit,
-paid amount and account.
+The evaluator restates the policy constants from the contract documents. A version,
+a ninety-day window, and the identity of the anchor customer, item and paid amount.
 
-Its docstring says the important part, and it says it about the numbers rather
-than about the file: these are transcribed from the contract documents, not
-imported from application code, and changing them requires the same review as
-changing a protected test.
+Its own documentation says the important part, and it says it about the numbers
+rather than about the file. These are transcribed from the contract, not imported
+from the application, and changing them requires the same review as changing a
+protected test.
 
-This is the decision that costs something, and it is worth being blunt about the
-cost. Two copies of a number will drift. The oracle's ninety-day window and the
-policy engine's ninety-day window are two independent facts that must agree, and
-nothing enforces agreement except a test that happens to exercise a boundary case.
-Change one to ninety-one and forget the other, and the suite stays green unless
-some scenario sits exactly on day ninety.
+This is the decision that costs something, and the cost deserves to be blunt.
 
-The alternative is to import the policy module. That buys agreement, immediately
-and permanently, at the cost of the oracle being unable to see the bug it exists
-to find. An oracle that reads the policy from the code cannot disagree with the
-policy in the code, and at that point it is not an oracle. It is a second caller
-of the same function.
+Two copies of a number will drift. The evaluator's ninety-day window and the policy
+engine's ninety-day window are two independent facts that must agree. Nothing
+enforces agreement except a test that happens to exercise a boundary case. Change
+one to ninety-one and forget the other, and the suite stays green unless some
+scenario sits exactly on day ninety.
 
-### An independent reading of state
+You may be wondering why anyone would accept that. The alternative is to import the
+policy module, which buys agreement immediately and permanently.
 
-The oracle reads raw tables. It does not call application projections.
+It also buys silence. An evaluator that reads the policy from the code cannot
+disagree with the policy in the code. At that point it is not an evaluator. It is a
+second caller of the same function, dressed up as a check.
 
-This matters because projections are where interpretation lives. If the
-application decides that a partially refunded unit should be reported as
-"refunded", the projection encodes that judgement, and anything downstream
-inherits it. Reading the rows directly means the oracle forms its own opinion
-about what those rows mean.
+The drift is the price of being able to see the bug the evaluator exists to find.
+
+### State is read raw, not through the application's own view
+
+The evaluator reads the tables directly. It does not call the application's
+projections.
+
+This matters because projections are where interpretation lives. If the application
+decides that a partially refunded item should be reported as refunded, that
+judgement is baked into the projection, and everything downstream inherits it.
+Reading the rows means the evaluator forms its own opinion about what they mean.
 
 ## What is not solved
 
@@ -93,35 +97,42 @@ detects disagreement except a test covering the exact case where they differ.
 **Shared specification, not shared implementation.** Both sides were written from
 the same contract, by people reading the same sentences. An ambiguous sentence can
 be independently misread in the same direction, which produces two implementations
-that agree and are both wrong. Independence protects against implementation bugs,
-not against misread specifications, and the distinction is easy to forget when the
-evaluator keeps coming back green.
+that agree and are both wrong.
 
-**The oracle only checks invariants it knows about.** A clean report means no
-violation of the enumerated invariants. It does not mean no problem. The
-enumerated set is itself a judgement about what can go wrong.
+Independence protects against implementation bugs. It does not protect against a
+specification everyone misread. That distinction is easy to forget when the
+evaluator keeps coming back clean.
 
-**Structural independence has a limit.** The oracle reads tables whose schema the
-gateway designed. A schema that omits a fact makes it invisible to both sides.
+**The check only covers invariants somebody wrote down.** A clean report means no
+violation of the enumerated rules. It does not mean no problem. The enumerated set
+is itself a judgement about what can go wrong, and a missing rule is invisible in
+every run.
+
+**Structural independence has a limit.** The evaluator reads tables whose schema the
+application designed. A schema that omits a fact makes that fact invisible to both
+sides at once.
 
 ## How we know
 
-The independence test is itself protected, so weakening it takes the same
-deliberate act as weakening the safety scenarios.
+The independence test is itself protected. Weakening it takes the same deliberate
+act as weakening any safety scenario.
 
-The `sys.path` assertion is executed rather than assumed: the evaluator must
-produce a verdict on its own.
+The assertion that the evaluator runs without the application installed is executed
+rather than assumed.
 
-And the imports are checkable by anyone: grepping the evaluator package for
-`import ocrp` returns nothing. During the audit that produced this chapter, that
-grep returned zero, which is the evidence behind every claim here about the
+And the imports are checkable by anyone. Searching the evaluator for an import of
+the application returns nothing. During the audit that produced this chapter, that
+search returned zero, and that is the evidence behind every claim above about the
 evaluator's independence.
 
 ## What it raises
 
-The oracle can tell you that two records disagree. It cannot tell you which one is
-right, and it only checks invariants somebody wrote down.
+The evaluator can tell you that two records disagree. It cannot tell you which one
+is right, and it only checks the rules somebody thought to write.
 
-That leaves a specific and less comfortable question. In a system with crash
-points inside the shipped code, an independent verifier, and a guard against
-import creep, what does the code actually get wrong?
+That leaves a specific and less comfortable position. This system has interruption
+points inside the shipped code, an independent verifier, and a guard against import
+creep.
+
+What it does not have is a way to check the parts of the system that are not code at
+all: the rules themselves, and the people allowed to override them.

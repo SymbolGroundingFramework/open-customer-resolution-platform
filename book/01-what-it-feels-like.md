@@ -3,10 +3,9 @@
 Three complaints about automated support come up constantly, and they are worth
 taking at face value before any architecture is discussed.
 
-The first is comprehension. A customer calls support, reaches a voice that is
-not from anywhere near them, and cannot follow it. Offshore service centres
-save money, and the voice that results costs the customer attention on every
-sentence.
+The first is comprehension. A customer calls support, reaches a voice that is not
+from anywhere near them, and cannot follow it. Offshore service centres save
+money, and the voice that results costs the customer attention on every sentence.
 
 The second is interruption. The customer starts talking over the agent, and the
 system goes quiet for a long moment while something resets. Then it either
@@ -15,133 +14,128 @@ resumes the answer they were trying to stop, or asks them to repeat themselves.
 The third is waiting. The customer finishes a sentence and then sits in silence
 while the system thinks.
 
-These are usually treated as user-experience problems, to be solved with
-tuning. They are better understood as questions about what the system knows and
-when. The three have very different answers, and it is worth separating them
-now, because everything later in this book exists downstream of them.
+These are usually treated as user-experience problems, to be solved with tuning.
+They are better understood as questions about what the system knows and when. The
+three have very different answers, and it is worth separating them now, because
+everything later in this book exists downstream of them.
 
 ## The accent
 
 The complaint is real, and the usual framing is wrong in an important way. The
 problem is not that a machine has an accent. The problem is that the accent was
-chosen by someone optimising a cost centre, not by anyone who has to listen to
-it.
+chosen by someone optimising a cost centre, not by anyone who has to listen to it.
 
-When speech synthesis runs on the device or on a server you control, the voice
-is a file. It is not a carrier default, not a vendor's catalogue, and not a
-consequence of where the work was outsourced. The voice that speaks to
-customers can be selected by whoever owns the customer relationship.
+When speech synthesis runs on a machine you control, the voice is a file. It is
+not a carrier default, not a vendor's catalogue, and not a consequence of where
+the work was outsourced. The voice that speaks to customers can be selected by
+whoever owns the customer relationship.
 
-That is a genuine advantage of local speech, and it is worth stating precisely
-rather than overselling. In the reference implementation, speech output is a
-Piper voice model, discovered from a file path or a directory. Nothing in the
-code maps a customer's region to a voice. If you want a customer to hear a
-voice from their region, you either ship that voice and configure it, or you add
-the routing yourself. The system gives you the control, not the policy.
+That is a genuine advantage of running speech locally, and it is worth stating
+precisely rather than overselling. In the system this book describes, speech
+output is a voice model discovered from a file path or a directory. Nothing in the
+code maps a customer's region to a voice. If you want a customer to hear a voice
+from their region, you ship that voice and configure it, or you add the routing
+yourself. The system gives you the control. It does not make the choice.
 
-So the honest summary is: local speech removes the reason the bad accent
-existed, and hands the choice to the people who should have had it. It does not
-choose for them.
+So local speech removes the reason the bad accent existed, and hands the choice
+to the people who should have had it. That is the whole of the claim.
+
+You may be wondering whether this is a disguised argument for running everything
+on premises. It is not. A cloud provider will happily let you choose a voice too.
+The difference is who owns the decision. If a voice lives in a file you control,
+nobody can change it under you in a pricing update.
 
 ## The interruption
 
-This one is a design failure, and the code addresses it directly, so it is
-worth walking through.
+This one is a design failure, and the code addresses it directly, so it is worth
+walking through.
 
 Consider what happens when a customer interrupts. The obvious implementation
-stops the audio and returns to listening. That is the audio half of the
-problem. The other half is the text generation that was already running behind
-the audio.
+stops the audio and returns to listening. That is the audio half of the problem.
+The other half is the text generation already running behind it.
 
-If you stop playback but do not cancel the generation, the model finishes the
-answer the customer interrupted. That answer is then spoken, late, over
-whatever the customer is now saying. From the customer's side this presents as
-the system being unable to hear them: they spoke, the agent went quiet, and then
-it carried on as though nothing had happened.
+If you stop playback but do not stop the generation, the model finishes the answer
+the customer interrupted. That answer is then spoken, late, over whatever the
+customer is now saying. From their side it looks like the system cannot hear them:
+they spoke, the agent went quiet, and then it carried on as though nothing had
+happened.
 
-The pause itself usually comes from the same place. If the system treats an
-interruption as a shutdown and restart, it has to re-establish the model call,
-and the customer listens to the cost of that restart.
+The pause comes from the same place. If the system treats an interruption as a
+shutdown and restart, it has to re-establish the model call, and the customer
+listens to the cost of that restart.
 
-The reference implementation does it differently. Each agent utterance is
-tracked as a generation with an identity, and an interruption cancels that
-specific generation rather than tearing down the session. When an utterance is
-classified as substantive, playback stops and the generation is marked
-cancelled, and the system records the stop along with how much of the answer had
-already been heard. Because the session is untouched, the next turn starts
-immediately rather than after a reconnect.
+The system this book describes does neither. Each thing the agent says is tracked
+as a unit with its own identity, and an interruption cancels that unit rather than
+tearing down the session. When what the customer said is judged substantive,
+playback stops, the answer is marked cancelled, and the system records how much of
+it had already been heard. Because the session itself is untouched, the next turn
+starts immediately rather than after a reconnect.
 
-One thing the implementation is careful about, and it is worth quoting because
-it is a decision rather than an accident: interrupting cancels speech only. It
-does not cancel transactions. A customer saying "stop" while the agent is
-mid-sentence ends the sentence, and does not unwind a refund that was already
-dispatched. Those are different kinds of stopping and conflating them would be
-a safety defect.
+One detail is worth quoting, because it is a decision rather than an accident:
+interrupting cancels speech only. It does not cancel transactions. A customer
+saying "stop" while the agent is mid-sentence ends the sentence, and does not
+unwind a refund that was already dispatched. Those are different kinds of
+stopping, and confusing them would be a safety defect.
 
-There is a second distinction that matters more than it first appears. A
-customer saying "mm-hmm" or "right" while the agent talks is not interrupting.
-Treating every noise as an interruption produces an agent that stops constantly
-and cannot finish a sentence. The implementation classifies utterances, and a
-backchannel does not end the customer's turn: it is acknowledged and the agent
-continues.
+There is a second distinction that matters more than it first appears. A customer
+saying "mm-hmm" or "right" while the agent talks is not interrupting. Treating
+every noise as an interruption produces an agent that stops constantly and cannot
+finish a sentence. So utterances are sorted into kinds, and a backchannel does not
+end the customer's turn. It is acknowledged, and the agent continues.
 
-That classification is a fixed list of short tokens and phrases, checked
-against utterance length. It is not acoustic analysis, and it will not
-distinguish a contemplative "hmm" from a skeptical one. If a customer says
-"yeah" to mean "I disagree," the system will take it as encouragement. That is
-a real limitation, stated here because it will matter to anyone building this,
-and because the code's approach to it, a word list, is the kind of thing that
-looks brittle in production and is much harder to replace than it looks.
+You may be wondering how a machine tells an encouraging noise from a skeptical one.
+Here it does not. The sorting is a fixed list of short words and phrases, checked
+against how long the utterance was. It is not acoustic analysis. A customer who
+says "yeah" to mean "I disagree" will be taken as encouragement. That is a real
+limitation, and it is the kind that looks manageable from a distance and turns out
+to be hard to replace once it is in front of customers.
 
-What the interruption handling does solve is the structural problem: an
-interrupted answer cannot be delivered later, because it no longer exists.
+What the interruption handling does solve is the structural part: an interrupted
+answer cannot be delivered later, because by then it no longer exists.
 
 ## The waiting
 
-This is the least solvable of the three with the approach here, and the most
-honest to state plainly.
+This is the least solvable of the three, and worth stating plainly.
 
-Where latency accumulates is not mysterious. The customer's speech must be
-transcribed, the transcript must be carried into a model turn, the model may
-call a tool, the reply must be synthesised to speech, and the first audio must
-start playing. Each hop adds time. If the model runs behind a network call to
-someone else's servers, that hop tends to dominate everything else.
+Where the time goes is not mysterious. The customer's speech has to be transcribed.
+The transcript has to be carried into a model turn. The model may call a tool. The
+reply has to be synthesised back into speech. Then the first audio has to start
+playing. Every one of those steps adds time, and if the model sits behind a network
+call to someone else's servers, that step tends to swallow everything else.
 
-Running the model locally removes that hop. The transcription, the model turn
-and the synthesis all happen on the same machine, and no round trip to a
-provider sits in the middle. This is the main structural reason to run
-inference locally for voice, and it has nothing to do with safety: it is about
-the customer hearing an answer while it is still useful.
+Running the model locally removes that step. Transcription, the model turn and
+synthesis all happen on one machine, with no round trip to a provider in the
+middle. This is the main structural reason to run inference locally for voice, and
+it has nothing to do with safety. It is about the customer hearing an answer while
+it is still useful.
 
-Beyond that, the reference implementation records what it measures. Speech
-recognition returns a latency figure, text synthesis is timed, and the agent
-turn is timed, and those samples are written to a table rather than merely
-logged. The voice contract states the targets the design aims at. What the
-repository does not contain is a measured run against a real microphone on real
-hardware, because that run was never performed.
+Beyond that, the system records what it measures. Speech recognition reports how
+long it took, synthesis is timed, the agent turn is timed, and those samples go
+into a table rather than a log line. The voice contract also states the targets
+the design aims at.
 
-That distinction is the one to carry forward. Timings that are recorded are not
-the same as timings that are met. This book will keep returning to it: a
-number in a log records what happened, and a number in a contract records what
-was intended, and confusing the two is how systems acquire claims they never
-earned.
+Here is where you should be suspicious, and the book will keep returning to it. A
+recorded timing is not a met target. The repository contains measurements and
+stated targets. It does not contain a run against a real microphone on real
+hardware, because that run was never performed. If somebody tells you this system
+hits a latency goal, ask which of those two numbers they are quoting.
 
 ## What these three have in common
 
 The accent problem is about who chooses. The interruption problem is about what
-the system knows is still in flight. The waiting problem is about what the
-system can promise and what it has actually measured.
+the system knows is still in flight. The waiting problem is about what the system
+has measured versus what it has promised.
 
-Each of them is a question of state: who decided, what is pending, what was
-observed. None of them is solved by making the model better.
+Each is a question of state: who decided, what is pending, what was observed. None
+of them is solved by making the model better.
 
 That is the pattern the rest of the book follows.
 
-And it raises the first architectural question. These three complaints are all
-about what the system does while it is talking. But a support system does not
-only talk. It refunds money, changes orders, and closes cases. The moment it
-can do those things, a fourth category appears that none of the three above
-covers, and it is worse than all of them: the customer is told something
-happened, and it did not.
+And these three all concern what the system does while it is talking. A support
+system does not only talk. It refunds money, changes orders, and closes cases.
 
-Where does the authority to do anything live?
+The moment it can do those things, a fourth kind of failure appears. None of the
+three above covers it. It is worse than all of them: the customer is told
+something happened, and it did not.
+
+Three complaints about how it sounds, and one about whether it happened at all. The first three have partial answers. The fourth has not been addressed once in this book, because nothing so far decides anything.

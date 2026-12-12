@@ -5,7 +5,7 @@ For readers who will work in the code rather than around it.
 ## The seven decision points in the gateway
 
 The action gateway carries the safety protocol and the retail domain together, for
-the reasons chapter 14 gives. If you are adding an action type or porting to another
+the reasons chapter 13 gives. If you are adding an action type or porting to another
 domain, these are the places your change has to touch, and for each one the
 invariant that must survive the edit.
 

@@ -1,7 +1,8 @@
-# 15. What remains unproven, and what has to be true?
+# 14. What remains unproven, and what has to be true?
 
-The design has now been described end to end. This chapter is about what none of it
-proves, and then about the small number of things that have to be true regardless.
+Chapter 13 ended with a list of things left deliberately ugly, and with the reason
+each one was kept. This chapter is about what none of it proves, and then about the
+small number of things that have to be true regardless.
 
 What remains unproven, and what has to be true?
 
@@ -25,17 +26,17 @@ a live remote provider with a real key, because no key was available.
 are covered by tests that exercise the same behaviour under a different label. That
 is coverage of a kind, and it is not the same as executing the named scenario.
 
-**A mock identity provider.** Described in chapter 9.
+**A mock identity provider.** Described in chapter 2.
 
-**A plaintext partner secret.** Described in chapter 11.
+**A plaintext partner secret.** Described in chapter 10.
 
-**An audit chain that detects but does not prevent.** Described in chapter 10, and
+**An audit chain that detects but does not prevent.** Described in chapter 12, and
 stated in the module itself.
 
 **A threat model that overstates its own implementation in at least one row.** The
 row for denial-of-service names concurrency caps and circuit breakers. Reading the
 code, the budget module has token buckets and nothing else. That is a documentation
-defect of exactly the kind chapter 13 discusses, and it was found by checking rather
+defect of exactly the kind chapter 12 discusses, and it was found by checking rather
 than assumed away.
 
 ## Why the list is here rather than in an appendix
