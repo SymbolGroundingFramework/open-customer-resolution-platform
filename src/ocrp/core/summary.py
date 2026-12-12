@@ -31,7 +31,11 @@ def money(minor: int | None, currency: str = "USD") -> str:
     if minor is None:
         return "(not recorded)"
     sign = "-" if minor < 0 else ""
-    return f"{sign}{currency} {abs(minor) / 100:.2f}"
+    # Integer formatting only: money stays in minor units end-to-end (the
+    # repo-wide rule), so rendering must not route through float. Matches
+    # core/currency.py::format_minor.
+    whole, frac = divmod(abs(minor), 100)
+    return f"{sign}{currency} {whole}.{frac:02d}"
 
 
 STATUS_EXPLANATION = {
