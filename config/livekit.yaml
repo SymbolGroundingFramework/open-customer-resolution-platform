@@ -1,0 +1,28 @@
+# OCRP local LiveKit server configuration.
+#
+# BINDING POLICY (SEC-013, INV-01): loopback only. This reference deployment never
+# exposes WebRTC to a public interface, so no external TURN/STUN is required and no
+# inbound internet traffic is possible. Changing these addresses is an explicit
+# operator decision outside the scope of the reference release.
+port: 7880
+bind_addresses:
+  - 127.0.0.1
+
+rtc:
+  # A UDP range is still needed for browser WebRTC media on loopback.
+  udp_port: 7882
+  tcp_port: 7881
+  use_external_ip: false
+
+keys:
+  # Development API key. Override with --keys or LIVEKIT_KEYS in any real setting.
+  # This key only mints room tokens; it grants no business authority (SEC-001).
+  devkey: ocrp_dev_secret_change_me_0123456789abcdef
+
+logging:
+  level: warn
+
+room:
+  # Rooms auto-create on first join; empty rooms are reaped quickly.
+  empty_timeout: 120
+  departure_timeout: 20

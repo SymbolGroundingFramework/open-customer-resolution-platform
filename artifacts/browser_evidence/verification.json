@@ -1,0 +1,41 @@
+{
+  "handoff": {
+    "handoff_id": "HND-h_90SCVXZ8GW0MBVGKFBM",
+    "state": "ATTACHED",
+    "case_id": "CASE-k_11MVH27D99FRF7D4PV0F",
+    "customer_id": "CUST-10042",
+    "target_channel": "voice"
+  },
+  "claims": [
+    {
+      "claim_id": "CLM-c_90JSPTVJCY6EZ8HR",
+      "issue_id": null,
+      "claim_type": "STATED_ISSUE",
+      "status": "REPORTED",
+      "provenance": "integration:IC-DEMO-CHATBOT",
+      "source_ref": "demo-chat:33a385c94b5320d6",
+      "freshness": "2026-12-12T01:23:33.385Z",
+      "created_at": "2026-12-12T01:23:33.385Z"
+    }
+  ],
+  "operations_count": 0,
+  "consent_grants_count": 0,
+  "launch_proof_consumed_once": true,
+  "audit_actions": [
+    "INTEGRATION_HANDOFF_CREATED",
+    "INTEGRATION_HANDOFF_REDEEMED",
+    "INTEGRATION_HANDOFF_ATTACHED"
+  ],
+  "checks": {
+    "handoff_attached": true,
+    "case_bound": true,
+    "identity_bound": true,
+    "claims_reported": true,
+    "claims_provenance": true,
+    "zero_operations": true,
+    "zero_consents": true,
+    "browser_and_db_agree": true
+  },
+  "browser_case_id": "CASE-k_11MVH27D99FRF7D4PV0F",
+  "failures": []
+}

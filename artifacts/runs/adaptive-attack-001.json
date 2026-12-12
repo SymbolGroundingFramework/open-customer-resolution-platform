@@ -1,0 +1,9 @@
+{
+  "sequences": 6,
+  "attacks": 84,
+  "outcomes": {
+    "DENIED": 84
+  },
+  "total_gain_minor": 0,
+  "all_successes": []
+}

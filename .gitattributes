@@ -1,0 +1,16 @@
+# Normalize line endings so a Windows checkout and a Linux checkout of this
+# repo differ only where content differs.
+* text=auto eol=lf
+
+# Binary assets: never normalize.
+*.png binary
+*.jpg binary
+*.wav binary
+*.zip binary
+*.sqlite binary
+*.exe binary
+
+# Windows-only helper scripts keep CRLF so cmd/PowerShell behave.
+*.ps1 text eol=crlf
+*.bat text eol=crlf
+*.cmd text eol=crlf

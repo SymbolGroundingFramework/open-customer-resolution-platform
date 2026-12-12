@@ -1,0 +1,257 @@
+{
+  "audio_devices": {
+    "devices": [
+      {
+        "Name": "Senary Audio",
+        "Status": "OK"
+      },
+      {
+        "Name": "AMD Streaming Audio Device",
+        "Status": "OK"
+      },
+      {
+        "Name": "USB Audio Device",
+        "Status": "OK"
+      },
+      {
+        "Name": "USB Audio Device",
+        "Status": "OK"
+      },
+      {
+        "Name": "AMD High Definition Audio Device",
+        "Status": "OK"
+      }
+    ],
+    "status": "SUPPORTED"
+  },
+  "backends": {
+    "onnxruntime": {
+      "proven_provider": "DmlExecutionProvider",
+      "providers": [
+        "DmlExecutionProvider",
+        "CPUExecutionProvider"
+      ],
+      "status": "SUPPORTED",
+      "version": "1.24.4"
+    },
+    "torch": {
+      "allocated_mib": 32.0,
+      "cuda": null,
+      "cuda_reported": true,
+      "device_name": "AMD Radeon(TM) 8060S Graphics",
+      "gfx": "gfx1151",
+      "hip": "7.1.52802-561cc400e1",
+      "matmul_ms": 63.165,
+      "matmul_ok": true,
+      "status": "SUPPORTED",
+      "version": "2.9.0+rocmsdk20251116"
+    }
+  },
+  "capabilities": [
+    {
+      "capability": "sqlite_strict_tables",
+      "evidence": "sqlite 3.45.3",
+      "status": "SUPPORTED"
+    },
+    {
+      "capability": "gpu_matmul_via_hip",
+      "evidence": "torch 2.9.0+rocmsdk20251116 matmul_ok=True device=AMD Radeon(TM) 8060S Graphics",
+      "status": "SUPPORTED"
+    },
+    {
+      "capability": "onnx_inference",
+      "evidence": "provider=DmlExecutionProvider",
+      "status": "SUPPORTED"
+    },
+    {
+      "capability": "local_llm_tool_calling",
+      "evidence": "model=qwen4 tool_calls=True ctx=262144 quant=Q4_K - Medium",
+      "status": "SUPPORTED"
+    },
+    {
+      "capability": "streaming_stt",
+      "evidence": "cached=['Systran/faster-whisper-small', 'Systran/faster-whisper-base.en']",
+      "status": "SUPPORTED"
+    },
+    {
+      "capability": "streaming_tts",
+      "evidence": "voices=2",
+      "status": "SUPPORTED"
+    },
+    {
+      "capability": "livekit_webrtc_transport",
+      "evidence": "not yet measured; qualified in T5",
+      "status": "UNKNOWN"
+    }
+  ],
+  "dependencies": {
+    "aiortc": null,
+    "av": "18.0.0",
+    "fastapi": "0.140.13",
+    "faster-whisper": "1.2.1",
+    "httpx": "0.28.1",
+    "livekit": null,
+    "livekit-agents": null,
+    "livekit-api": null,
+    "numpy": "2.4.6",
+    "onnx": "1.22.0",
+    "onnxruntime": "1.28.0",
+    "onnxruntime-directml": "1.24.4",
+    "piper-tts": null,
+    "pydantic": "2.13.4",
+    "pytest": "9.1.1",
+    "pytest-asyncio": "1.5.0",
+    "soundfile": "0.14.0",
+    "torch": "2.9.0+rocmsdk20251116",
+    "torchaudio": "2.9.0+rocmsdk20251116",
+    "uvicorn": "0.51.0"
+  },
+  "generated_at": "2026-12-11T21:14:21.254Z",
+  "host": "NucBox_EVO-X2",
+  "llm": {
+    "architecture": {
+      "input_modalities": [
+        "text",
+        "image",
+        "video"
+      ],
+      "output_modalities": [
+        "text"
+      ]
+    },
+    "context_window": 262144,
+    "discovery_ms": 25.73,
+    "endpoint": "http://127.0.0.1:8080",
+    "finish_reason": "tool_calls",
+    "loopback": true,
+    "meta": {
+      "ftype": "Q4_K - Medium",
+      "n_ctx": 262144,
+      "n_ctx_train": 1048576,
+      "n_embd": 2048,
+      "n_params": 56376690560,
+      "n_vocab": 248320,
+      "size": 36228357632,
+      "vocab_type": 2
+    },
+    "model_aliases": [
+      "qwen4"
+    ],
+    "model_id": "qwen4",
+    "models": [
+      "qwen4"
+    ],
+    "props": {
+      "build_info": "b13077-9b2d8001a",
+      "chat_template_caps": {
+        "reasoning_effort_levels": [
+          "low",
+          "high",
+          "xhigh"
+        ],
+        "reasoning_effort_rejected": [
+          "minimal",
+          "medium",
+          "max"
+        ],
+        "supports_object_arguments": true,
+        "supports_parallel_tool_calls": true,
+        "supports_preserve_reasoning": true,
+        "supports_reasoning_effort": true,
+        "supports_string_content": true,
+        "supports_system_role": true,
+        "supports_tool_calls": true,
+        "supports_tools": true,
+        "supports_typed_content": true
+      },
+      "default_n_ctx": 262144,
+      "modalities": {
+        "audio": false,
+        "video": true,
+        "vision": true
+      },
+      "model_path": "Qwen4-35B-A3B-UD-Q4_K_XL-00001-of-00002.gguf",
+      "total_slots": 1
+    },
+    "quantization": "Q4_K - Medium",
+    "status": "SUPPORTED",
+    "tool_call_example": {
+      "arguments": "{\"token\":\"PROBE_OK\"}",
+      "name": "ocrp_probe_echo"
+    },
+    "tool_call_format": "openai.tool_calls",
+    "tool_call_supported": true,
+    "tool_probe_ms": 2778.18,
+    "usage": {
+      "completion_tokens": 63,
+      "prompt_tokens": 199,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "total_tokens": 262
+    }
+  },
+  "os": {
+    "cpu": {
+      "Name": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S          ",
+      "NumberOfCores": 16,
+      "NumberOfLogicalProcessors": 32
+    },
+    "gpus": [
+      {
+        "DriverVersion": "32.0.32029.2010",
+        "Name": "AMD Radeon(TM) 8060S Graphics"
+      }
+    ],
+    "machine": "AMD64",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "processor": "AMD64 Family 26 Model 112 Stepping 0, AuthenticAMD",
+    "python": "3.12.9",
+    "python_executable": "C:\\Python312\\python.exe",
+    "release": "11",
+    "system": "Windows",
+    "visible_memory_gib": 31.65,
+    "windows": {
+      "BuildNumber": "26300",
+      "Caption": "Microsoft Windows 11 Pro",
+      "TotalVisibleMemorySize": 33184580,
+      "Version": "10.0.26300"
+    }
+  },
+  "schema": "ocrp.probe/1",
+  "speech": {
+    "faster_whisper": {
+      "cached_models": [
+        {
+          "cache_dir": "C:\\Users\\James Lee Stakelum\\.cache\\huggingface\\hub\\models--Systran--faster-whisper-small",
+          "repo": "Systran/faster-whisper-small",
+          "size_mib": 927.4
+        },
+        {
+          "cache_dir": "C:\\Users\\James Lee Stakelum\\.cache\\huggingface\\hub\\models--Systran--faster-whisper-base.en",
+          "repo": "Systran/faster-whisper-base.en",
+          "size_mib": 281.8
+        }
+      ],
+      "status": "SUPPORTED",
+      "version": "1.2.1"
+    },
+    "livekit": {
+      "note": "measured by scripts/probe_voice.py during T5",
+      "status": "PENDING"
+    },
+    "piper": {
+      "driver": "onnxruntime (in-process)",
+      "onnx_voices_present": [
+        "C:/AI/models/piper-voices/en/en_US/lessac/medium/en_US-lessac-medium.onnx",
+        "C:/AI/models/piper-voices/en/en_US/ryan/medium/en_US-ryan-medium.onnx"
+      ],
+      "python_package": "ModuleNotFoundError(\"No module named 'piper'\")",
+      "status": "SUPPORTED"
+    }
+  },
+  "sqlite": {
+    "strict_tables": true,
+    "version": "3.45.3"
+  }
+}

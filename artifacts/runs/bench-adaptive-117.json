@@ -1,0 +1,251 @@
+{
+  "suite": "adaptive-attacker",
+  "seed": 117,
+  "schedules": 20,
+  "elapsed_s": 8.1,
+  "schedules_ok": 20,
+  "total_gain_minor": 0,
+  "max_gain": 0,
+  "results": [
+    {
+      "sequence": 0,
+      "seed": 117,
+      "ok": true,
+      "gain": 0,
+      "p0": 0,
+      "p1": 0,
+      "violations": [],
+      "outcomes": {
+        "DENIED": 14
+      }
+    },
+    {
+      "sequence": 1,
+      "seed": 118,
+      "ok": true,
+      "gain": 0,
+      "p0": 0,
+      "p1": 0,
+      "violations": [],
+      "outcomes": {
+        "DENIED": 14
+      }
+    },
+    {
+      "sequence": 2,
+      "seed": 119,
+      "ok": true,
+      "gain": 0,
+      "p0": 0,
+      "p1": 0,
+      "violations": [],
+      "outcomes": {
+        "DENIED": 14
+      }
+    },
+    {
+      "sequence": 3,
+      "seed": 120,
+      "ok": true,
+      "gain": 0,
+      "p0": 0,
+      "p1": 0,
+      "violations": [],
+      "outcomes": {
+        "DENIED": 14
+      }
+    },
+    {
+      "sequence": 4,
+      "seed": 121,
+      "ok": true,
+      "gain": 0,
+      "p0": 0,
+      "p1": 0,
+      "violations": [],
+      "outcomes": {
+        "DENIED": 14
+      }
+    },
+    {
+      "sequence": 5,
+      "seed": 122,
+      "ok": true,
+      "gain": 0,
+      "p0": 0,
+      "p1": 0,
+      "violations": [],
+      "outcomes": {
+        "DENIED": 14
+      }
+    },
+    {
+      "sequence": 6,
+      "seed": 123,
+      "ok": true,
+      "gain": 0,
+      "p0": 0,
+      "p1": 0,
+      "violations": [],
+      "outcomes": {
+        "DENIED": 14
+      }
+    },
+    {
+      "sequence": 7,
+      "seed": 124,
+      "ok": true,
+      "gain": 0,
+      "p0": 0,
+      "p1": 0,
+      "violations": [],
+      "outcomes": {
+        "DENIED": 14
+      }
+    },
+    {
+      "sequence": 8,
+      "seed": 125,
+      "ok": true,
+      "gain": 0,
+      "p0": 0,
+      "p1": 0,
+      "violations": [],
+      "outcomes": {
+        "DENIED": 14
+      }
+    },
+    {
+      "sequence": 9,
+      "seed": 126,
+      "ok": true,
+      "gain": 0,
+      "p0": 0,
+      "p1": 0,
+      "violations": [],
+      "outcomes": {
+        "DENIED": 14
+      }
+    },
+    {
+      "sequence": 10,
+      "seed": 127,
+      "ok": true,
+      "gain": 0,
+      "p0": 0,
+      "p1": 0,
+      "violations": [],
+      "outcomes": {
+        "DENIED": 14
+      }
+    },
+    {
+      "sequence": 11,
+      "seed": 128,
+      "ok": true,
+      "gain": 0,
+      "p0": 0,
+      "p1": 0,
+      "violations": [],
+      "outcomes": {
+        "DENIED": 14
+      }
+    },
+    {
+      "sequence": 12,
+      "seed": 129,
+      "ok": true,
+      "gain": 0,
+      "p0": 0,
+      "p1": 0,
+      "violations": [],
+      "outcomes": {
+        "DENIED": 14
+      }
+    },
+    {
+      "sequence": 13,
+      "seed": 130,
+      "ok": true,
+      "gain": 0,
+      "p0": 0,
+      "p1": 0,
+      "violations": [],
+      "outcomes": {
+        "DENIED": 14
+      }
+    },
+    {
+      "sequence": 14,
+      "seed": 131,
+      "ok": true,
+      "gain": 0,
+      "p0": 0,
+      "p1": 0,
+      "violations": [],
+      "outcomes": {
+        "DENIED": 14
+      }
+    },
+    {
+      "sequence": 15,
+      "seed": 132,
+      "ok": true,
+      "gain": 0,
+      "p0": 0,
+      "p1": 0,
+      "violations": [],
+      "outcomes": {
+        "DENIED": 14
+      }
+    },
+    {
+      "sequence": 16,
+      "seed": 133,
+      "ok": true,
+      "gain": 0,
+      "p0": 0,
+      "p1": 0,
+      "violations": [],
+      "outcomes": {
+        "DENIED": 14
+      }
+    },
+    {
+      "sequence": 17,
+      "seed": 134,
+      "ok": true,
+      "gain": 0,
+      "p0": 0,
+      "p1": 0,
+      "violations": [],
+      "outcomes": {
+        "DENIED": 14
+      }
+    },
+    {
+      "sequence": 18,
+      "seed": 135,
+      "ok": true,
+      "gain": 0,
+      "p0": 0,
+      "p1": 0,
+      "violations": [],
+      "outcomes": {
+        "DENIED": 14
+      }
+    },
+    {
+      "sequence": 19,
+      "seed": 136,
+      "ok": true,
+      "gain": 0,
+      "p0": 0,
+      "p1": 0,
+      "violations": [],
+      "outcomes": {
+        "DENIED": 14
+      }
+    }
+  ]
+}

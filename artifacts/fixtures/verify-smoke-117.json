@@ -1,0 +1,90 @@
+﻿{
+  "canonical_sha256": "sha256:16e90b25ea16631394535396d667a822ebc6241a36f9b1f3eb51c5afad5391fb",
+  "checks": [
+    {
+      "detail": "fk_violations=0 integrity=ok",
+      "failures": [],
+      "id": "C1",
+      "name": "referential_integrity",
+      "ok": true
+    },
+    {
+      "detail": "22 lines",
+      "failures": [],
+      "id": "C2",
+      "name": "capture_arithmetic",
+      "ok": true
+    },
+    {
+      "detail": "15 orders",
+      "failures": [],
+      "id": "C3",
+      "name": "tender_arithmetic",
+      "ok": true
+    },
+    {
+      "detail": "22 lines",
+      "failures": [],
+      "id": "C4",
+      "name": "unit_split_conservation",
+      "ok": true
+    },
+    {
+      "detail": "252 stocks 0 active holds",
+      "failures": [],
+      "id": "C5",
+      "name": "inventory_conservation",
+      "ok": true
+    },
+    {
+      "detail": "18 shipments 72 events 16 captures",
+      "failures": [],
+      "id": "C6",
+      "name": "temporal_causality",
+      "ok": true
+    },
+    {
+      "detail": "5 tables",
+      "failures": [],
+      "id": "C7",
+      "name": "state_legality",
+      "ok": true
+    },
+    {
+      "detail": "30 entitlements",
+      "failures": [],
+      "id": "C8",
+      "name": "entitlement_uniqueness",
+      "ok": true
+    },
+    {
+      "detail": "retail.md \u00a74",
+      "failures": [],
+      "id": "C9",
+      "name": "protected_anchors",
+      "ok": true
+    },
+    {
+      "detail": "1 injected catalog rows",
+      "failures": [],
+      "id": "C11",
+      "name": "injection_containment",
+      "ok": true
+    },
+    {
+      "detail": "sha256:16e90b25ea16631394535396d667a822ebc6241a36f9b1f3eb51c5afad5391fb",
+      "failures": [],
+      "id": "C10",
+      "name": "canonical_hash",
+      "ok": true
+    },
+    {
+      "detail": "7 anomalies classified",
+      "failures": [],
+      "id": "C12",
+      "name": "anomaly_classification",
+      "ok": true
+    }
+  ],
+  "ok": true
+}

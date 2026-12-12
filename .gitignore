@@ -1,0 +1,18 @@
+# Generated caches
+__pycache__/
+*.pyc
+.pytest_cache/
+*.egg-info/
+
+# Generated runtime data (regenerate with: python -m ocrp seed --reset)
+data/*.sqlite
+
+# Dev-only vendored Windows LiveKit binaries (not code-referenced; the
+# portable release excludes them - install via the voice extra or official
+# LiveKit releases). See THIRD_PARTY_NOTICES.md.
+vendor/
+
+# Local virtual environments (keep venvs outside the repo)
+.venv*/
+# Normative spec INPUT zip (duplicate of in-repo SPEC/contracts; provenance in ADR-014)
+OCRP_v4.2_construction_package.zip

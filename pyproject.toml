@@ -1,0 +1,42 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ocrp"
+version = "4.2.0"
+description = "Open Customer Resolution Platform - open-source, local-first AI customer resolution with a deterministic action gateway"
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "Apache-2.0" }
+authors = [{ name = "OCRP contributors" }]
+# Pure stdlib at runtime (ADR-016): http.server, sqlite3, hmac, json.
+dependencies = []
+
+[project.optional-dependencies]
+# Voice runs on Windows and Linux alike: faster-whisper (CPU) + Piper.
+# piper-tts installs the `piper` executable on every platform; the adapter
+# discovers it via PATH/env (OCRP_PIPER_EXE / OCRP_PIPER_VOICE /
+# OCRP_PIPER_VOICES_DIR) and degrades to text when absent.
+voice = ["livekit>=0.12", "faster-whisper>=1.0", "piper-tts>=1.2"]
+browser-evidence = ["playwright>=1.40"]
+dev = ["pytest>=8", "pytest-asyncio>=0.23", "pytest-timeout>=2.3"]
+
+[project.scripts]
+ocrp = "ocrp.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+ocrp = ["py.typed"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra --strict-markers"
+markers = [
+  "protected: owner-protected acceptance scenario",
+  "real_audio: requires real browser microphone/speaker hardware",
+  "slow: long-running property/concurrency suites",
+]
+timeout = 300

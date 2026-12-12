@@ -1,0 +1,43 @@
+[
+  {
+    "url": "http://127.0.0.1:8899/chatbot/reply",
+    "status": 200,
+    "body": {
+      "reply": "Thanks - I logged that. For account changes and orders, our resolution platform can take it from here."
+    }
+  },
+  {
+    "url": "http://127.0.0.1:8899/chatbot/handoff",
+    "status": 200,
+    "body": {
+      "handoff_id": "HND-h_90SCVXZ8GW0MBVGKFBM",
+      "state": "VALIDATED",
+      "launch_url": "http://127.0.0.1:8088/static/embed/launch.html?handoff=HND-h_90SCVXZ8GW0MBVGKFBM&token=hlp_XkHZ55z0VJUOhjtm13ZytBMnnuFOsS1Q"
+    }
+  },
+  {
+    "url": "http://127.0.0.1:8088/v1/integrations/handoffs/HND-h_90SCVXZ8GW0MBVGKFBM/redeem",
+    "status": 200,
+    "body": {
+      "handoff_id": "HND-h_90SCVXZ8GW0MBVGKFBM",
+      "state": "REDEEMED",
+      "target_channel": "voice",
+      "requires_auth": false,
+      "redeemed_at": "2026-12-12T01:23:33.366Z",
+      "assertion": "eyJhY2N0IjogIkFDQy0xMDA0MiIsICJkZXYiOiAiaW50ZWdyYXRpb24taGFuZG9mZiIsICJleHAiOiAiMjAyNi0xMi0xMlQwMTo1MzozMy4zNjZaIiwgImlhdCI6ICIyMDI2LTEyLTEyVDAxOjIzOjMzLjM2N1oiLCAic2lkIjogIlNFUy1zX1ZBNVRYN0NHTVpWTkM2UzczMlIiLCAidGVuYW50IjogIlRFTi1MRURCRVRURVIiLCAidHlwIjogInNlc3Npb24ifQ.5fbd5615a22ebb74d2e2e5a1fc6f4b43037613dd441b56ed0db87a02987ad1ae",
+      "customer_id": "CUST-10042",
+      "voice_note": "Voice requires measured browser capability; if unavailable the session degrades to text and says so."
+    }
+  },
+  {
+    "url": "http://127.0.0.1:8088/v1/integrations/handoffs/HND-h_90SCVXZ8GW0MBVGKFBM/attach",
+    "status": 200,
+    "body": {
+      "handoff_id": "HND-h_90SCVXZ8GW0MBVGKFBM",
+      "state": "ATTACHED",
+      "case_id": "CASE-k_11MVH27D99FRF7D4PV0F",
+      "imported_claims": 1,
+      "note": "imported context is REPORTED, never verified (INT-006)"
+    }
+  }
+]

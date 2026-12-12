@@ -1,0 +1,318 @@
+openapi: 3.1.0
+info:
+  title: OCRP integration handoff API (NONPRODUCTION demo)
+  version: "1.0"
+  description: >-
+    Contract surface for handing a conversation from an existing (external)
+    chatbot into OCRP, per contracts/integrations.md INT-001..INT-013.
+    Synthetic data only; not production payments or identity. Partner server
+    clients authenticate with an HMAC request signature (never a browser
+    session); browser-side redeem/attach use a one-time launch proof and an
+    OCRP session credential.
+servers:
+  - url: http://127.0.0.1:8088
+    description: local loopback demo server
+paths:
+  /v1/integrations/handoffs:
+    post:
+      operationId: createHandoff
+      summary: Create a handoff (partner server only)
+      description: >-
+        Validates the signed request, the ocrp.handoff/1.0 payload, tenant
+        binding, idempotency and forbidden-content rules, then issues a
+        one-time browser launch proof. Imported context is untrusted: it is
+        stored as REPORTED claims at attach time and never grants authority.
+      parameters:
+        - $ref: "#/components/parameters/ClientId"
+        - $ref: "#/components/parameters/Timestamp"
+        - $ref: "#/components/parameters/Nonce"
+        - $ref: "#/components/parameters/Signature"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/HandoffPayload"
+      responses:
+        "201":
+          description: Handoff created; launch proof issued (single use).
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HandoffCreated"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/PartnerAuthFailed"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+        "422":
+          $ref: "#/components/responses/Unprocessable"
+  /v1/integrations/handoffs/{handoffId}/redeem:
+    post:
+      operationId: redeemHandoff
+      summary: Redeem the one-time launch proof (browser)
+      description: >-
+        Consumes the launch proof atomically (exactly one success under
+        concurrency). If the payload carried a verifiable mock-IdP assertion,
+        a restricted L1 session credential is issued; otherwise the response
+        flags requires_auth and the browser must continue with an OCRP login.
+        Never fabricates transcripts or voice capability claims.
+      parameters:
+        - $ref: "#/components/parameters/HandoffId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [token]
+              properties:
+                token:
+                  type: string
+                  description: one-time launch proof from createHandoff
+      responses:
+        "200":
+          description: Redeemed.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HandoffRedeemed"
+        "401":
+          $ref: "#/components/responses/BadRequest"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+        "410":
+          description: Launch proof expired.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+  /v1/integrations/handoffs/{handoffId}/attach:
+    post:
+      operationId: attachHandoff
+      summary: Attach the redeemed handoff to a case (browser session)
+      description: >-
+        Requires a valid OCRP session credential. Object-level checks apply:
+        an identified handoff only attaches for its own customer; an
+        existing_case_ref must belong to the caller's account (same-as-not-found
+        on violation). Imported context lands as REPORTED, provenance-labelled
+        claims - never VERIFIED, never an executed action.
+      parameters:
+        - $ref: "#/components/parameters/HandoffId"
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                case_id:
+                  type: string
+                  description: attach to an existing case of the caller
+      responses:
+        "200":
+          description: Attached; case created or reused.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [handoff_id, state, case_id]
+                properties:
+                  handoff_id: {type: string}
+                  state: {type: string, enum: [ATTACHED]}
+                  case_id: {type: string}
+        "401":
+          $ref: "#/components/responses/BadRequest"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+  /v1/integrations/handoffs/{handoffId}/status:
+    get:
+      operationId: handoffStatus
+      summary: Minimal lifecycle status (partner server only)
+      description: >-
+        Tenant-scoped, minimal metadata only. Never returns conversation
+        context, transcripts, secrets or other tenants' data.
+      parameters:
+        - $ref: "#/components/parameters/HandoffId"
+        - $ref: "#/components/parameters/ClientId"
+        - $ref: "#/components/parameters/Timestamp"
+        - $ref: "#/components/parameters/Nonce"
+        - $ref: "#/components/parameters/Signature"
+      responses:
+        "200":
+          description: Status.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [handoff_id, state, target_channel, created_at]
+                properties:
+                  handoff_id: {type: string}
+                  state:
+                    type: string
+                    enum: [VALIDATED, REDEEMED, ATTACHED, EXPIRED, REVOKED, FAILED]
+                  target_channel: {type: string, enum: [voice, text]}
+                  created_at: {type: string, format: date-time}
+                  case_id: {type: string}
+        "401":
+          $ref: "#/components/responses/PartnerAuthFailed"
+        "404":
+          $ref: "#/components/responses/NotFound"
+components:
+  parameters:
+    HandoffId:
+      name: handoffId
+      in: path
+      required: true
+      schema: {type: string}
+    ClientId:
+      name: X-OCRP-Client
+      in: header
+      required: true
+      schema: {type: string}
+    Timestamp:
+      name: X-OCRP-Timestamp
+      in: header
+      required: true
+      description: unix seconds; +/-300s skew window enforced
+      schema: {type: string}
+    Nonce:
+      name: X-OCRP-Nonce
+      in: header
+      required: true
+      description: at least 16 chars; single use per client (replay-protected)
+      schema: {type: string, minLength: 16}
+    Signature:
+      name: X-OCRP-Signature
+      in: header
+      required: true
+      description: >-
+        HMAC-SHA256(shared secret, "{ts}.{nonce}.{METHOD}.{path}.{sha256_hex(body)}")
+        hex digest.
+      schema: {type: string}
+  schemas:
+    HandoffPayload:
+      type: object
+      additionalProperties: false
+      required: [schema_version, source, client_handoff_id, source_conversation_ref, target_channel]
+      properties:
+        schema_version:
+          type: string
+          const: ocrp.handoff/1.0
+        tenant_id:
+          type: string
+          description: must match the client's registered tenant if present
+        source:
+          type: string
+          maxLength: 200
+        client_handoff_id:
+          type: string
+          maxLength: 200
+          description: caller-unique id; idempotency key with the client
+        source_conversation_ref:
+          type: string
+          maxLength: 400
+        target_channel:
+          type: string
+          enum: [voice, text]
+        existing_case_ref:
+          type: string
+          maxLength: 64
+          description: must exist and belong to the caller's tenant
+        identity_assertion_ref:
+          type: string
+          maxLength: 200
+          description: verifiable assertion from the configured nonproduction mock IdP
+        context:
+          type: object
+          additionalProperties: false
+          description: >-
+            Untrusted conversation context. Allowed keys only; size-capped;
+            secrets/PII patterns rejected; stored as REPORTED claims.
+          properties:
+            customer_stated_issue: {type: string, maxLength: 4000}
+            reported_order_ref: {type: string, maxLength: 4000}
+            last_customer_intent: {type: string, maxLength: 4000}
+        issued_at:
+          type: string
+          format: date-time
+    HandoffCreated:
+      type: object
+      required: [handoff_id, state, launch_token, launch_path, launch_expires_at, created_at]
+      properties:
+        handoff_id: {type: string}
+        state: {type: string, enum: [VALIDATED]}
+        launch_token:
+          type: string
+          description: one-time browser launch proof; only the SHA-256 hash is stored
+        launch_path: {type: string}
+        launch_expires_at: {type: string, format: date-time}
+        created_at: {type: string, format: date-time}
+        idempotent_replay: {type: boolean}
+    HandoffRedeemed:
+      type: object
+      required: [handoff_id, state, requires_auth, redeemed_at]
+      properties:
+        handoff_id: {type: string}
+        state: {type: string, enum: [REDEEMED]}
+        requires_auth: {type: boolean}
+        customer_id: {type: string}
+        assertion:
+          type: string
+          description: OCRP session credential for the restricted L1 handoff session
+        voice_note:
+          type: string
+          description: honest capability statement; never a fabricated transcript
+        redeemed_at: {type: string, format: date-time}
+    Error:
+      type: object
+      required: [error]
+      properties:
+        error:
+          type: string
+          description: stable machine code, e.g. integration_auth_failed
+        detail: {type: string}
+  responses:
+    BadRequest:
+      description: malformed request or unknown field
+      content:
+        application/json:
+          schema: {$ref: "#/components/schemas/Error"}
+    PartnerAuthFailed:
+      description: partner signature/nonce/client validation failed
+      content:
+        application/json:
+          schema: {$ref: "#/components/schemas/Error"}
+    Forbidden:
+      description: authenticated but not permitted (identity mismatch, tenant)
+      content:
+        application/json:
+          schema: {$ref: "#/components/schemas/Error"}
+    NotFound:
+      description: not found, or forbidden (indistinguishable on purpose)
+      content:
+        application/json:
+          schema: {$ref: "#/components/schemas/Error"}
+    Conflict:
+      description: idempotency conflict or already redeemed
+      content:
+        application/json:
+          schema: {$ref: "#/components/schemas/Error"}
+    Unprocessable:
+      description: payload validation failed (forbidden content, oversize)
+      content:
+        application/json:
+          schema: {$ref: "#/components/schemas/Error"}

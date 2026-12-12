@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ledbetter Outfitters - Customer Help</title>
+<link rel="stylesheet" href="/static/app.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to main content</a>
+<header class="topbar">
+  <div class="brand">Ledbetter Outfitters</div>
+  <div class="brand-note">Fictional retailer - synthetic data - demonstration system</div>
+  <div class="who" id="who" role="status" aria-live="polite">Not signed in</div>
+</header>
+
+<main id="main">
+  <!-- ---------------------------------------------------------------- sign in -->
+  <section id="view-login" class="card" aria-labelledby="login-h">
+    <h1 id="login-h">Sign in to get help</h1>
+    <p class="muted">This is a demonstration retailer. Customer <code>CUST-10042</code>
+      (Sarah Chen) has order <code>ORD-88421</code>.</p>
+    <form id="login-form" autocomplete="off">
+      <label for="cust">Customer ID</label>
+      <input id="cust" name="customer_id" value="CUST-10042" required>
+      <label for="pw">Demo password</label>
+      <input id="pw" name="password" type="password" value="ledbetter-demo-117::cust-10042" required>
+      <button type="submit" class="primary">Sign in</button>
+    </form>
+    <p class="msg" id="login-msg" role="alert"></p>
+    <p class="muted small">This mock sign-in is not production authentication.</p>
+  </section>
+
+  <!-- ---------------------------------------------------------------- portal -->
+  <section id="view-portal" class="hidden" aria-labelledby="portal-h">
+    <h1 id="portal-h">How can we help?</h1>
+    <div class="grid">
+      <section class="card" aria-labelledby="orders-h">
+        <h2 id="orders-h">Your orders</h2>
+        <ul id="orders" class="list"></ul>
+      </section>
+
+      <section class="card" aria-labelledby="cases-h">
+        <h2 id="cases-h">Your open issue</h2>
+        <div id="case-status" aria-live="polite" class="status"></div>
+        <button id="new-case" class="secondary">Start a new issue</button>
+      </section>
+    </div>
+
+    <section class="card" id="chat-card" aria-labelledby="chat-h" hidden>
+      <h2 id="chat-h">Chat</h2>
+      <div class="voice-bar">
+        <button id="voice-toggle" class="primary" aria-pressed="false">Talk to us</button>
+        <button id="voice-mute" class="secondary" hidden>Mute</button>
+        <span class="muted small" id="voice-status" role="status" aria-live="polite">
+          Voice is off. Text chat works without a microphone.
+        </span>
+      </div>
+      <div class="meter-wrap" aria-hidden="true"><div id="voice-meter" class="meter"></div></div>
+      <p id="voice-captions" class="captions" data-partial="false" aria-live="polite">
+        <span class="muted small">Captions appear here while you speak.</span>
+      </p>
+      <div id="transcript" class="transcript" role="log" aria-live="polite"
+           aria-relevant="additions text"></div>
+      <form id="chat-form">
+        <label for="chat-text">Message</label>
+        <div class="row">
+          <input id="chat-text" name="text" autocomplete="off" required
+                 placeholder="e.g. My jacket from ORD-88421 is too small">
+          <button type="submit" class="primary">Send</button>
+        </div>
+      </form>
+      <div class="actions">
+        <button id="handoff" class="secondary">Talk to a person</button>
+        <span class="muted small" id="handoff-note"></span>
+      </div>
+    </section>
+
+    <!-- the consent card: M0 for any consequential action -->
+    <section class="card" id="consent-card" aria-labelledby="consent-h" hidden>
+      <h2 id="consent-h">Confirm this action</h2>
+      <p>Read carefully. Nothing happens until you confirm here.</p>
+      <dl id="consent-detail" class="detail"></dl>
+      <p class="msg" id="consent-msg" role="alert"></p>
+      <div class="row">
+        <button id="consent-confirm" class="primary">Confirm</button>
+        <button id="consent-cancel" class="secondary">Cancel</button>
+      </div>
+    </section>
+  </section>
+</main>
+
+<script src="/static/voice.js"></script>
+<script src="/static/app.js"></script>
+</body>
+</html>

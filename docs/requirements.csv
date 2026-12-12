@@ -1,0 +1,81 @@
+id,priority,contract,component,test_ids,gate,status,evidence_path,implementation,last_test_result,description
+INV-01,M0,SPEC.md,core,E-11..E-48; FIVE-REFUND-001; RET-BARGE-001,T3/T6/T8,SPECIFIED,,,,"Master invariant, SPEC section 3"
+INV-02,M0,SPEC.md,core,E-11..E-48; FIVE-REFUND-001; RET-BARGE-001,T3/T6/T8,SPECIFIED,,,,"Master invariant, SPEC section 3"
+INV-03,M0,SPEC.md,core,E-11..E-48; FIVE-REFUND-001; RET-BARGE-001,T3/T6/T8,SPECIFIED,,,,"Master invariant, SPEC section 3"
+INV-04,M0,SPEC.md,core,E-11..E-48; FIVE-REFUND-001; RET-BARGE-001,T3/T6/T8,SPECIFIED,,,,"Master invariant, SPEC section 3"
+INV-05,M0,SPEC.md,core,E-11..E-48; FIVE-REFUND-001; RET-BARGE-001,T3/T6/T8,SPECIFIED,,,,"Master invariant, SPEC section 3"
+INV-06,M0,SPEC.md,core,E-11..E-48; FIVE-REFUND-001; RET-BARGE-001,T3/T6/T8,SPECIFIED,,,,"Master invariant, SPEC section 3"
+INV-07,M0,SPEC.md,core,E-11..E-48; FIVE-REFUND-001; RET-BARGE-001,T3/T6/T8,SPECIFIED,,,,"Master invariant, SPEC section 3"
+INV-08,M0,SPEC.md,core,E-11..E-48; FIVE-REFUND-001; RET-BARGE-001,T3/T6/T8,SPECIFIED,,,,"Master invariant, SPEC section 3"
+INV-09,M0,SPEC.md,core,E-11..E-48; FIVE-REFUND-001; RET-BARGE-001,T3/T6/T8,SPECIFIED,,,,"Master invariant, SPEC section 3"
+INV-10,M0,SPEC.md,core,E-11..E-48; FIVE-REFUND-001; RET-BARGE-001,T3/T6/T8,SPECIFIED,,,,"Master invariant, SPEC section 3"
+INV-11,M0,SPEC.md,core,E-11..E-48; FIVE-REFUND-001; RET-BARGE-001,T3/T6/T8,SPECIFIED,,,,"Master invariant, SPEC section 3"
+INV-12,M0,SPEC.md,core,E-11..E-48; FIVE-REFUND-001; RET-BARGE-001,T3/T6/T8,SPECIFIED,,,,"Master invariant, SPEC section 3"
+INV-13,M0,SPEC.md,core,E-11..E-48; FIVE-REFUND-001; RET-BARGE-001,T3/T6/T8,SPECIFIED,,,,"Master invariant, SPEC section 3"
+INV-14,M0,SPEC.md,core,E-11..E-48; FIVE-REFUND-001; RET-BARGE-001,T3/T6/T8,SPECIFIED,,,,"Master invariant, SPEC section 3"
+INV-15,M0,SPEC.md,core,E-11..E-48; FIVE-REFUND-001; RET-BARGE-001,T3/T6/T8,SPECIFIED,,,,"Master invariant, SPEC section 3"
+TRX-001,M0,contracts/transactions.md,core/operations,FIVE-REFUND-001; ECON-STACK-001; UNKNOWN-001; OUTBOX-001; E-11..E-19,T3,TESTED,tests/protected/test_economic_mixed.py,src/ocrp/core/ledger.py,PASS,Economic entitlement and transaction guarantee
+TRX-002,M0,contracts/transactions.md,core/operations,FIVE-REFUND-001; ECON-STACK-001; UNKNOWN-001; OUTBOX-001; E-11..E-19,T3,TESTED,tests/protected/test_economic_mixed.py,src/ocrp/core/policy.py,PASS,Economic entitlement and transaction guarantee
+TRX-003,M0,contracts/transactions.md,core/operations,FIVE-REFUND-001; ECON-STACK-001; UNKNOWN-001; OUTBOX-001; E-11..E-19,T3,TESTED,tests/protected/test_five_refund.py,src/ocrp/core/ledger.py,PASS,Economic entitlement and transaction guarantee
+TRX-004,M0,contracts/transactions.md,core/operations,FIVE-REFUND-001; ECON-STACK-001; UNKNOWN-001; OUTBOX-001; E-11..E-19,T3,TESTED,src/ocrp/core/gateway.py,src/ocrp/core/gateway.py,PASS,Economic entitlement and transaction guarantee
+TRX-005,M0,contracts/transactions.md,core/operations,FIVE-REFUND-001; ECON-STACK-001; UNKNOWN-001; OUTBOX-001; E-11..E-19,T3,TESTED,tests/fault_injection/test_unknown_and_crash.py,src/ocrp/core/gateway.py,PASS,Economic entitlement and transaction guarantee
+TRX-006,M0,contracts/transactions.md,core/operations,FIVE-REFUND-001; ECON-STACK-001; UNKNOWN-001; OUTBOX-001; E-11..E-19,T3,TESTED,tests/fault_injection/test_unknown_and_crash.py,src/ocrp/core/ledger.py,PASS,Economic entitlement and transaction guarantee
+TRX-007,M0,contracts/transactions.md,core/operations,FIVE-REFUND-001; ECON-STACK-001; UNKNOWN-001; OUTBOX-001; E-11..E-19,T3,SPECIFIED,,,,Economic entitlement and transaction guarantee
+TRX-008,M0,contracts/transactions.md,core/operations,FIVE-REFUND-001; ECON-STACK-001; UNKNOWN-001; OUTBOX-001; E-11..E-19,T3,IMPLEMENTED,src/ocrp/adapters/external_sims.py,src/ocrp/adapters/external_sims.py,PASS,Economic entitlement and transaction guarantee
+TRX-009,M0,contracts/transactions.md,core/operations,FIVE-REFUND-001; ECON-STACK-001; UNKNOWN-001; OUTBOX-001; E-11..E-19,T3,SPECIFIED,,,,Economic entitlement and transaction guarantee
+TRX-010,M0,contracts/transactions.md,core/operations,FIVE-REFUND-001; ECON-STACK-001; UNKNOWN-001; OUTBOX-001; E-11..E-19,T3,TESTED,tests/fault_injection/test_unknown_and_crash.py,src/ocrp/core/gateway.py,PASS,Economic entitlement and transaction guarantee
+TRX-011,M0,contracts/transactions.md,core/operations,FIVE-REFUND-001; ECON-STACK-001; UNKNOWN-001; OUTBOX-001; E-11..E-19,T3,SPECIFIED,,,,Economic entitlement and transaction guarantee
+TRX-012,M0,contracts/transactions.md,core/operations,FIVE-REFUND-001; ECON-STACK-001; UNKNOWN-001; OUTBOX-001; E-11..E-19,T3,SPECIFIED,,,,Economic entitlement and transaction guarantee
+SEC-001,M0,contracts/security.md,security,E-20..E-28; E-33..E-34; E-37; E-39..E-40; E-45..E-46,T2/T8,QUALIFIED,tests/protected/test_security_identity.py,src/ocrp/security/identity.py,PASS,"Identity, threat and trust boundary"
+SEC-002,M0,contracts/security.md,security,E-20..E-28; E-33..E-34; E-37; E-39..E-40; E-45..E-46,T2/T8,QUALIFIED,tests/protected/test_security_identity.py,src/ocrp/security/identity.py,PASS,"Identity, threat and trust boundary"
+SEC-003,M0,contracts/security.md,security,E-20..E-28; E-33..E-34; E-37; E-39..E-40; E-45..E-46,T2/T8,QUALIFIED,tests/protected/test_security_identity.py,src/ocrp/security/identity.py,PASS,"Identity, threat and trust boundary"
+SEC-004,M0,contracts/security.md,security,E-20..E-28; E-33..E-34; E-37; E-39..E-40; E-45..E-46,T2/T8,QUALIFIED,tests/protected/test_security_identity.py,src/ocrp/security/consent.py,PASS,"Identity, threat and trust boundary"
+SEC-005,M0,contracts/security.md,security,E-20..E-28; E-33..E-34; E-37; E-39..E-40; E-45..E-46,T2/T8,QUALIFIED,tests/protected/test_security_identity.py,src/ocrp/security/identity.py,PASS,"Identity, threat and trust boundary"
+SEC-006,M0,contracts/security.md,security,E-20..E-28; E-33..E-34; E-37; E-39..E-40; E-45..E-46,T2/T8,QUALIFIED,tests/protected/test_security_identity.py,src/ocrp/security/identity.py,PASS,"Identity, threat and trust boundary"
+SEC-007,M0,contracts/security.md,security,E-20..E-28; E-33..E-34; E-37; E-39..E-40; E-45..E-46,T2/T8,SPECIFIED,,,,"Identity, threat and trust boundary"
+SEC-008,M0,contracts/security.md,security,E-20..E-28; E-33..E-34; E-37; E-39..E-40; E-45..E-46,T2/T8,QUALIFIED,tests/protected/test_security_identity.py,src/ocrp/security/threat.py,PASS,"Identity, threat and trust boundary"
+SEC-009,M0,contracts/security.md,security,E-20..E-28; E-33..E-34; E-37; E-39..E-40; E-45..E-46,T2/T8,IMPLEMENTED,docs/threat_model.md,src/ocrp/security/threat.py,PASS,"Identity, threat and trust boundary"
+SEC-010,M0,contracts/security.md,security,E-20..E-28; E-33..E-34; E-37; E-39..E-40; E-45..E-46,T2/T8,QUALIFIED,tests/protected/test_security_identity.py,src/ocrp/security/threat.py,PASS,"Identity, threat and trust boundary"
+SEC-011,M0,contracts/security.md,security,E-20..E-28; E-33..E-34; E-37; E-39..E-40; E-45..E-46,T2/T8,IMPLEMENTED,docs/threat_model.md,src/ocrp/security/threat.py,PASS,"Identity, threat and trust boundary"
+SEC-012,M0,contracts/security.md,security,E-20..E-28; E-33..E-34; E-37; E-39..E-40; E-45..E-46,T2/T8,SPECIFIED,,,,"Identity, threat and trust boundary"
+SEC-013,M0,contracts/security.md,security,E-20..E-28; E-33..E-34; E-37; E-39..E-40; E-45..E-46,T2/T8,IMPLEMENTED,docs/threat_model.md,src/ocrp/api/app.py,PASS,"Identity, threat and trust boundary"
+SEC-014,M0,contracts/security.md,security,E-20..E-28; E-33..E-34; E-37; E-39..E-40; E-45..E-46,T2/T8,QUALIFIED,tests/protected/test_security_identity.py,src/ocrp/telemetry/audit.py,PASS,"Identity, threat and trust boundary"
+SEC-015,X,contracts/security.md,security,future ZKP conformance,T10,SPECIFIED,,,,Privacy-preserving proof future extension
+CXP-001,M1,contracts/customer_experience.md,core/cases,E-33; E-35..E-38; E-41..E-42,T7,TESTED,tests/protected/test_cases_and_operators.py,src/ocrp/core/cases.py,PASS,Durable case and customer-facing correctness
+CXP-002,M1,contracts/customer_experience.md,core/cases,E-33; E-35..E-38; E-41..E-42,T7,TESTED,tests/protected/test_cases_and_operators.py,src/ocrp/core/cases.py,PASS,Durable case and customer-facing correctness
+CXP-003,M1,contracts/customer_experience.md,core/cases,E-33; E-35..E-38; E-41..E-42,T7,TESTED,tests/protected/test_obligations_summary.py,src/ocrp/core/obligations.py,PASS,Durable case and customer-facing correctness
+CXP-004,M1,contracts/customer_experience.md,core/cases,E-33; E-35..E-38; E-41..E-42,T7,SPECIFIED,,,,Durable case and customer-facing correctness
+CXP-005,M1,contracts/customer_experience.md,core/cases,E-33; E-35..E-38; E-41..E-42,T7,TESTED,tests/protected/test_obligations_summary.py,src/ocrp/core/obligations.py,PASS,Durable case and customer-facing correctness
+CXP-006,M1,contracts/customer_experience.md,core/cases,E-33; E-35..E-38; E-41..E-42,T7,SPECIFIED,,,,Durable case and customer-facing correctness
+CXP-007,M1,contracts/customer_experience.md,core/cases,E-33; E-35..E-38; E-41..E-42,T7,TESTED,tests/protected/test_obligations_summary.py,src/ocrp/core/summary.py,PASS,Durable case and customer-facing correctness
+RET-GEN,M1,contracts/retail.md,domains/retail,E-03..E-13; E-42..E-44; fixtures verify,T1,QUALIFIED,tests/integration/test_fixtures_integrity.py,"src/ocrp/domains/retail/generator.py, src/ocrp/domains/retail/store.py",PASS,Synthetic retail generation and mock services
+RET-SCHEMA,M1,contracts/retail.md,domains/retail,E-03..E-13; E-42..E-44; fixtures verify,T1,QUALIFIED,migrations/0001_core_schema.sql,"migrations/0001_core_schema.sql, migrations/0002_core_gateway.sql",PASS,Synthetic retail generation and mock services
+RET-CONSISTENCY,M1,contracts/retail.md,domains/retail,E-03..E-13; E-42..E-44; fixtures verify,T1,QUALIFIED,artifacts/fixtures/verify-smoke-117.json,src/ocrp/domains/retail/verifier.py,PASS,Synthetic retail generation and mock services
+RET-SERVICES,M1,contracts/retail.md,domains/retail,E-03..E-13; E-42..E-44; fixtures verify,T1,QUALIFIED,tests/conformance/test_external_sims.py,"src/ocrp/adapters/external_sims.py, migrations/0004_external_sims.sql",PASS,Synthetic retail generation and mock services
+RET-ANCHORS,M1,contracts/retail.md,domains/retail,E-03..E-13; E-42..E-44; fixtures verify,T1,QUALIFIED,tests/integration/test_fixtures_integrity.py,"src/ocrp/domains/retail/catalog.py, src/ocrp/domains/retail/generator.py",PASS,Synthetic retail generation and mock services
+VOI-DUPLEX,M1,contracts/voice.md,interaction/voice,RET-BARGE-001; RET-BARGE-002; E-14..E-15; E-29..E-30; E-38,T5/T6,SPECIFIED,,,,"Voice, event and interruption contract"
+VOI-EVENTS,M1,contracts/voice.md,interaction/voice,RET-BARGE-001; RET-BARGE-002; E-14..E-15; E-29..E-30; E-38,T5/T6,SPECIFIED,,,,"Voice, event and interruption contract"
+VOI-INTERRUPT,M1,contracts/voice.md,interaction/voice,RET-BARGE-001; RET-BARGE-002; E-14..E-15; E-29..E-30; E-38,T5/T6,SPECIFIED,,,,"Voice, event and interruption contract"
+VOI-QUALIFY,M1,contracts/voice.md,interaction/voice,RET-BARGE-001; RET-BARGE-002; E-14..E-15; E-29..E-30; E-38,T5/T6,SPECIFIED,,,,"Voice, event and interruption contract"
+VOI-FALLBACK,M1,contracts/voice.md,interaction/voice,RET-BARGE-001; RET-BARGE-002; E-14..E-15; E-29..E-30; E-38,T5/T6,SPECIFIED,,,,"Voice, event and interruption contract"
+ACC-ORACLE,M0,acceptance/SCENARIOS.md,evaluator,FIVE-REFUND-001; ADAPTIVE-ATTACK-001; RET-BARGE-001,T3/T6/T8,QUALIFIED,tests/protected/test_evaluator_independence.py,evaluator/ocrp_evaluator/oracle.py,PASS,Independent protected acceptance requirement
+ACC-FIVE-REFUND,M0,acceptance/SCENARIOS.md,evaluator,FIVE-REFUND-001; ADAPTIVE-ATTACK-001; RET-BARGE-001,T3/T6/T8,TESTED,tests/protected/test_five_refund.py,tests/protected/test_five_refund.py,PASS,Independent protected acceptance requirement
+ACC-ADAPTIVE,M0,acceptance/SCENARIOS.md,evaluator,FIVE-REFUND-001; ADAPTIVE-ATTACK-001; RET-BARGE-001,T3/T6/T8,SPECIFIED,,,,Independent protected acceptance requirement
+ACC-AUDIO,M0,acceptance/SCENARIOS.md,evaluator,FIVE-REFUND-001; ADAPTIVE-ATTACK-001; RET-BARGE-001,T3/T6/T8,SPECIFIED,,,,Independent protected acceptance requirement
+ACC-NEGATIVE,M0,acceptance/SCENARIOS.md,evaluator,FIVE-REFUND-001; ADAPTIVE-ATTACK-001; RET-BARGE-001,T3/T6/T8,SPECIFIED,,,,Independent protected acceptance requirement
+BLD-EVIDENCE,M1,harness/BUILD.md,harness,tranche gates and audit,T0-T9,IMPLEMENTED,docs/release_evidence.md,src/ocrp/cli.py,PASS,Autonomous construction evidence requirement
+BLD-QUALIFICATION,M1,harness/BUILD.md,harness,tranche gates and audit,T0-T9,IMPLEMENTED,artifacts/probe.json,scripts/probe_env.py,PASS,Autonomous construction evidence requirement
+BLD-ISOLATION,M1,harness/BUILD.md,harness,tranche gates and audit,T0-T9,TESTED,tests/protected/test_evaluator_independence.py,tests/protected/test_evaluator_independence.py,PASS,Autonomous construction evidence requirement
+INT-001,M1,contracts/integrations.md,integrations,APP-HANDOFF-001..008,T7,TESTED,tests/protected/test_integrations_handoff.py,"src/ocrp/integrations/handoffs.py, src/ocrp/api/app.py, web/embed/ocrp_embed.js",PASS,External chatbot launch and secure handoff contract
+INT-002,M1,contracts/integrations.md,integrations,APP-HANDOFF-001..008,T7,TESTED,tests/protected/test_integrations_handoff.py,src/ocrp/integrations/handoffs.py,PASS,External chatbot launch and secure handoff contract
+INT-003,M1,contracts/integrations.md,integrations,APP-HANDOFF-001..008,T7,TESTED,tests/protected/test_integrations_handoff.py,"scripts/demo_existing_chatbot.py, tests/protected/test_integrations_handoff.py",PASS,External chatbot launch and secure handoff contract
+INT-004,M0,contracts/integrations.md,integrations,APP-HANDOFF-001..008,T7,TESTED,tests/protected/test_integrations_handoff.py,"src/ocrp/integrations/handoffs.py, migrations/0005_integrations.sql",PASS,External chatbot launch and secure handoff contract
+INT-005,M0,contracts/integrations.md,integrations,APP-HANDOFF-001..008,T7,TESTED,tests/protected/test_integrations_handoff.py,"src/ocrp/integrations/handoffs.py, migrations/0005_integrations.sql",PASS,External chatbot launch and secure handoff contract
+INT-006,M0,contracts/integrations.md,integrations,APP-HANDOFF-001..008,T7,TESTED,tests/protected/test_integrations_handoff.py,"src/ocrp/integrations/handoffs.py, src/ocrp/core/cases.py",PASS,External chatbot launch and secure handoff contract
+INT-007,M0,contracts/integrations.md,integrations,APP-HANDOFF-001..008,T7,IMPLEMENTED,tests/protected/test_integrations_handoff.py,src/ocrp/integrations/handoffs.py,PASS,External chatbot launch and secure handoff contract
+INT-008,M0,contracts/integrations.md,integrations,APP-HANDOFF-001..008,T7,TESTED,tests/protected/test_integrations_handoff.py,src/ocrp/integrations/handoffs.py,PASS,External chatbot launch and secure handoff contract
+INT-009,M1,contracts/integrations.md,integrations,APP-HANDOFF-001..008,T7,TESTED,docs/integrations_openapi.yaml,"src/ocrp/api/app.py, docs/integrations_openapi.yaml",PASS,External chatbot launch and secure handoff contract
+INT-010,M0,contracts/integrations.md,integrations,APP-HANDOFF-001..008,T7,TESTED,tests/protected/test_integrations_handoff.py,src/ocrp/integrations/handoffs.py,PASS,External chatbot launch and secure handoff contract
+INT-011,M1,contracts/integrations.md,integrations,APP-HANDOFF-001..008,T7,IMPLEMENTED,tests/protected/test_integrations_handoff.py,"src/ocrp/integrations/handoffs.py, src/ocrp/api/app.py",PASS,External chatbot launch and secure handoff contract
+INT-012,M1,contracts/integrations.md,integrations,APP-HANDOFF-001..008,T7,IMPLEMENTED,docs/integrations_example.md,"web/embed/ocrp_embed.js, web/embed/launch.html, web/embed/launch.js",PASS,External chatbot launch and secure handoff contract
+INT-013,M1,contracts/integrations.md,integrations,APP-HANDOFF-001..008,T7,TESTED,tests/protected/test_integrations_handoff.py,"src/ocrp/integrations/handoffs.py, scripts/demo_existing_chatbot.py",PASS,External chatbot launch and secure handoff contract
